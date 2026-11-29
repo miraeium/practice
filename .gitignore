@@ -1,0 +1,12 @@
+# env & secrets (CLAUDE.md §3-4)
+.env
+.env.*
+!.env.example
+# node / next
+node_modules/
+.next/
+out/
+.vercel/
+coverage/
+*.log
+.DS_Store
