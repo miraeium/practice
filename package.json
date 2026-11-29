@@ -19,7 +19,8 @@
     "check:reports": "python3 scripts/check_reports.py",
     "pretest": "npm run content",
     "pretypecheck": "npm run content",
-    "prelint": "npm run content"
+    "prelint": "npm run content",
+    "preview": "npm run content && tsx scripts/build-preview.ts"
   },
   "dependencies": {
     "nanoid": "^6.0.2",
