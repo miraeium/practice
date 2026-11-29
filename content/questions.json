@@ -1,0 +1,139 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-11-29",
+  "estimatedSeconds": 100,
+  "axes": [
+    { "id": "info",   "order": 1, "name": "정보원천", "poles": { "first": { "code": "C", "label": "커뮤니티형" }, "second": { "code": "R", "label": "리서치형" } } },
+    { "id": "basis",  "order": 2, "name": "판단근거", "poles": { "first": { "code": "D", "label": "실적형" },     "second": { "code": "V", "label": "비전형" } } },
+    { "id": "decide", "order": 3, "name": "결정기준", "poles": { "first": { "code": "L", "label": "효율형" },     "second": { "code": "H", "label": "의미형" } } },
+    { "id": "manage", "order": 4, "name": "운용방식", "poles": { "first": { "code": "B", "label": "설계형" },     "second": { "code": "O", "label": "기회형" } } },
+    { "id": "risk",   "order": 5, "name": "위험반응", "poles": { "first": { "code": "G", "label": "단단한" },     "second": { "code": "W", "label": "섬세한" } } }
+  ],
+  "questions": [
+    {
+      "id": "q01", "axis": "info", "reverse": false, "domain": "월급·저축",
+      "text": "월급이 처음으로 300만 원을 넘었어요. 남는 돈을 어디에 둘지 정할 때 먼저 하는 일은?",
+      "options": {
+        "A": { "label": "재테크 잘하는 지인이나 커뮤니티에 물어본다", "pole": "C" },
+        "B": { "label": "금리와 조건을 직접 검색해 비교해 본다", "pole": "R" }
+      }
+    },
+    {
+      "id": "q02", "axis": "basis", "reverse": false, "domain": "적립식 투자",
+      "text": "매달 10만 원씩 넣을 적립식 투자 상품 두 개 중 하나를 고른다면?",
+      "options": {
+        "A": { "label": "지난 10년 동안 성과가 꾸준했던 쪽", "pole": "D" },
+        "B": { "label": "앞으로 커질 분야에 투자하는 쪽", "pole": "V" }
+      }
+    },
+    {
+      "id": "q03", "axis": "decide", "reverse": false, "domain": "목돈 활용",
+      "text": "적금이 만기돼 500만 원이 생겼어요. 가장 먼저 떠오르는 생각은?",
+      "options": {
+        "A": { "label": "어디에 두면 금리·세금 면에서 가장 유리할까", "pole": "L" },
+        "B": { "label": "이 돈으로 이루고 싶은 일이 뭐였지", "pole": "H" }
+      }
+    },
+    {
+      "id": "q04", "axis": "manage", "reverse": false, "domain": "보너스",
+      "text": "예상하지 못한 보너스 100만 원이 들어왔어요.",
+      "options": {
+        "A": { "label": "미리 정해둔 비율대로 바로 나눠 넣는다", "pole": "B" },
+        "B": { "label": "일단 두고, 필요한 곳이나 좋은 기회가 생기면 쓴다", "pole": "O" }
+      }
+    },
+    {
+      "id": "q05", "axis": "risk", "reverse": false, "domain": "투자 손실",
+      "text": "투자해 둔 돈이 한 달 사이 15% 줄었어요. 내 마음에 더 가까운 쪽은?",
+      "options": {
+        "A": { "label": "원래 출렁이는 거니까, 평소대로 둔다", "pole": "G" },
+        "B": { "label": "원인을 확인하고 비중을 줄일지 점검한다", "pole": "W" }
+      }
+    },
+    {
+      "id": "q06", "axis": "info", "reverse": false, "domain": "고가 소비",
+      "text": "노트북을 바꿀 때가 됐어요. 가장 믿음이 가는 정보는?",
+      "options": {
+        "A": { "label": "직접 써본 지인들의 솔직한 후기", "pole": "C" },
+        "B": { "label": "사양과 가격을 정리한 비교 자료", "pole": "R" }
+      }
+    },
+    {
+      "id": "q07", "axis": "basis", "reverse": true, "domain": "커리어·소득",
+      "text": "연봉이 비슷한 두 회사에서 이직 제안을 받았어요. 더 무게를 두는 쪽은?",
+      "options": {
+        "A": { "label": "5년 뒤 크게 성장할 가능성이 있는 회사", "pole": "V" },
+        "B": { "label": "지금 복지와 성과급 지급 실적이 확실한 회사", "pole": "D" }
+      }
+    },
+    {
+      "id": "q08", "axis": "decide", "reverse": false, "domain": "관계 지출",
+      "text": "친한 친구가 결혼해요. 축의금을 정하는 기준은?",
+      "options": {
+        "A": { "label": "이번 달 예산 안에서 적정한 금액", "pole": "L" },
+        "B": { "label": "친구와 함께한 시간과 내 마음의 크기", "pole": "H" }
+      }
+    },
+    {
+      "id": "q09", "axis": "manage", "reverse": true, "domain": "생활비 관리",
+      "text": "가계부 앱 알림: '이번 달 예산의 80%를 썼어요.' 아직 열흘이 남았다면?",
+      "options": {
+        "A": { "label": "남은 기간 상황을 보면서 그때그때 조절한다", "pole": "O" },
+        "B": { "label": "남은 예산을 하루 단위로 다시 나눠 둔다", "pole": "B" }
+      }
+    },
+    {
+      "id": "q10", "axis": "risk", "reverse": true, "domain": "경제 뉴스",
+      "text": "'경기 침체 우려' 기사가 며칠째 쏟아지고 있어요.",
+      "options": {
+        "A": { "label": "비상자금과 고정 지출부터 다시 점검한다", "pole": "W" },
+        "B": { "label": "늘 있는 이야기라 평소 계획대로 간다", "pole": "G" }
+      }
+    },
+    {
+      "id": "q11", "axis": "info", "reverse": true, "domain": "연말정산",
+      "text": "연말정산 환급을 더 받을 방법이 있다는 이야기를 들었어요.",
+      "options": {
+        "A": { "label": "공식 안내나 계산기로 내 경우를 직접 따져본다", "pole": "R" },
+        "B": { "label": "먼저 해본 동료에게 어떻게 했는지 물어본다", "pole": "C" }
+      }
+    },
+    {
+      "id": "q12", "axis": "basis", "reverse": false, "domain": "주거",
+      "text": "언젠가 살 집을 알아볼 때 더 끌리는 기준은?",
+      "options": {
+        "A": { "label": "최근 실제 거래 가격과 내 소득으로 가능한 범위", "pole": "D" },
+        "B": { "label": "교통과 개발로 앞으로 달라질 동네의 모습", "pole": "V" }
+      }
+    },
+    {
+      "id": "q13", "axis": "decide", "reverse": true, "domain": "노후 준비",
+      "text": "연금계좌에 담을 투자 상품을 고르는 중이에요. 먼저 확인하는 것은?",
+      "options": {
+        "A": { "label": "내가 중요하게 여기는 가치와 맞는 투자인지", "pole": "H" },
+        "B": { "label": "비용과 기대 수익을 숫자로 비교한 결과", "pole": "L" }
+      }
+    },
+    {
+      "id": "q14", "axis": "manage", "reverse": false, "domain": "할인 쇼핑",
+      "text": "언젠가 사려던 물건이 오늘만 30% 할인이에요.",
+      "options": {
+        "A": { "label": "이번 달 계획에 없으니 다음 기회로 넘긴다", "pole": "B" },
+        "B": { "label": "어차피 살 거라면 지금이 이득이니 산다", "pole": "O" }
+      }
+    },
+    {
+      "id": "q15", "axis": "risk", "reverse": false, "domain": "첫 투자 경험",
+      "text": "처음 해본 투자에서 작은 손실이 났어요. 다음 행동은?",
+      "options": {
+        "A": { "label": "좋은 경험이라 생각하고 같은 방식으로 이어간다", "pole": "G" },
+        "B": { "label": "손실 이유를 정리할 때까지 잠시 멈춘다", "pole": "W" }
+      }
+    }
+  ],
+  "interstitials": [
+    { "afterQuestion": 5,  "text": "벌써 3분의 1을 왔어요. 당신의 돈 습관이 조금씩 보이기 시작해요." },
+    { "afterQuestion": 10, "text": "거의 다 왔어요! 남은 5문항이면 나만의 머니코드가 완성돼요." },
+    { "afterQuestion": 13, "text": "마지막 두 문항이에요. 솔직한 선택이 가장 정확한 결과를 만들어요." }
+  ]
+}
