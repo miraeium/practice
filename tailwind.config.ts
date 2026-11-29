@@ -97,7 +97,11 @@ const config: Config = {
           from: { opacity: '0', transform: 'rotateX(90deg)' },
           to: { opacity: '1', transform: 'rotateX(0)' },
         },
-        'press': {
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+        press: {
           '0%, 100%': { transform: 'scale(1)' },
           '50%': { transform: 'scale(0.98)' },
         },

@@ -1,0 +1,46 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ResultSummary } from '@/components/ResultSummary';
+import { ReportFull } from '@/components/ReportFull';
+import { publicIdSchema } from '@/lib/schemas';
+import { buildResultView } from '@/lib/server/result-view';
+import { getStore } from '@/lib/server/store';
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export const dynamic = 'force-dynamic';
+
+async function load(id: string) {
+  if (!publicIdSchema.safeParse(id).success) return null;
+  const stored = await getStore().getResult(id);
+  return stored ? buildResultView(stored) : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const view = await load((await params).id);
+  if (!view) return { title: '결과를 찾을 수 없어요', robots: { index: false } };
+  return {
+    title: `${view.typeCode} ${view.nickname}`,
+    description: view.catchphrase,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function ResultPage({ params, searchParams }: Props) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const view = await load(id);
+  if (!view) notFound();
+  const wantsFull = query.report === 'full';
+  return (
+    <main className={wantsFull && view.reportUnlocked ? 'mx-auto w-full max-w-report px-5 pb-16' : 'page'}>
+      {wantsFull && view.reportUnlocked ? (
+        <ReportFull view={view} sent={query.sent === '1'} />
+      ) : (
+        <ResultSummary view={view} reveal={query.new === '1'} />
+      )}
+    </main>
+  );
+}

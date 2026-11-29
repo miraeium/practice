@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './globals.css';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+
 export const metadata: Metadata = {
-  title: '머니코드 — 15문항으로 찾는 나의 금융 성향',
+  metadataBase: new URL(siteUrl),
+  title: { default: '머니코드 — 15문항으로 찾는 나의 금융 성향', template: '%s · 머니코드' },
   description: '15문항, 약 100초. 비난 없이 내 돈 습관을 이해하고 30일 실행 계획을 받아보세요.',
+  openGraph: { siteName: '머니코드', locale: 'ko_KR', type: 'website' },
 };
 
 export const viewport: Viewport = {
@@ -14,9 +19,15 @@ export const viewport: Viewport = {
   ],
 };
 
+/** 저장된 테마(D-16)를 그리기 전에 적용해 깜빡임 방지 */
+const THEME_SCRIPT = `try{var t=localStorage.getItem('moneycode:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

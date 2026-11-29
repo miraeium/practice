@@ -45,7 +45,7 @@
     --c-notice-text: 92 68 0;       /* #5C4400 */
 
     /* 서체·모양 */
-    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
       'Malgun Gothic', system-ui, sans-serif;
     --radius-card: 18px;
     --radius-control: 14px;
@@ -147,9 +147,32 @@
     transition: width var(--dur-slow) var(--ease-out);
   }
 
+  .btn-primary {
+    @apply inline-flex h-[52px] w-full items-center justify-center rounded-control bg-primary px-5 text-h3 text-on-primary transition-opacity duration-fast disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex h-12 w-full items-center justify-center rounded-control border border-border bg-surface px-4 text-body-sm font-bold text-text;
+  }
+  .card {
+    @apply rounded-card bg-surface p-4;
+  }
+  .page {
+    @apply mx-auto w-full max-w-app px-5 pb-16 pt-5;
+  }
+
+  .gauge-animate {
+    animation: gauge-grow var(--dur-slow) var(--ease-out) both;
+  }
+
   /* 면책 박스: 결과·리포트·이메일 공통(CLAUDE.md §3-2) */
   .disclaimer {
     @apply rounded-card bg-notice-bg p-4 text-body-sm text-notice-text;
+  }
+}
+
+@keyframes gauge-grow {
+  from {
+    width: 0;
   }
 }
 

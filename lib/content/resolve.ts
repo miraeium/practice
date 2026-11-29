@@ -6,6 +6,10 @@ import type { Answers, ScoreResult } from '../scoring';
 import type { AxisId, EvidenceMap, QuestionSet, ReportBlock, ReportDoc } from './types';
 import { AXIS_IDS } from './types';
 
+/** 근거 문장 표시: 화면·이메일이 이 표식을 '내 선택에서 나온 문장' 스타일로 바꾼다 */
+export const EVIDENCE_OPEN = '⟪';
+export const EVIDENCE_CLOSE = '⟫';
+
 export interface ResolvedBlock {
   no: number;
   title: string;
@@ -41,7 +45,7 @@ function fillTokens(markdown: string, evidence: Record<AxisId, string>): string 
   return markdown.replace(/\{\{evidence\.(\w+)\}\}/g, (_, axis: string) => {
     const sentence = evidence[axis as AxisId];
     if (!sentence) throw new Error(`알 수 없는 근거 토큰: ${axis}`);
-    return sentence;
+    return `${EVIDENCE_OPEN}${sentence}${EVIDENCE_CLOSE}`;
   });
 }
 
