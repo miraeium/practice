@@ -44,4 +44,20 @@ for f in files:
     ok &= flag
     print(f"{'OK ' if flag else 'NG '} {pathlib.Path(f).stem}: G={counts['G']}자 W={counts['W']}자 "
           f"actions={actions} variants={variants} missing={missing} banned={banned}")
+# 리포트 간 중복 문장 점검(제목·표 머리·출처 줄 제외)
+import collections
+seen = collections.defaultdict(set)
+for f in sorted(str(p) for p in pathlib.Path("content/reports").glob("[A-Z]*.md")):
+    md = re.sub(r"^---.*?---\n", "", pathlib.Path(f).read_text(encoding="utf-8"), flags=re.S)
+    lines = [l for l in md.splitlines() if not l.startswith(("#", "> 출처", "|"))]
+    text = re.sub(r"<!--.*?-->|\{\{[^}]+\}\}|[*>]|- \[ \]", "", "\n".join(lines))
+    for sent in re.split(r"(?<=요\.)\s+|\n", text):
+        sent = re.sub(r"^[-\d. ]+|^.*?: ", "", sent).strip()
+        if len(sent) >= 15:
+            seen[sent].add(pathlib.Path(f).stem)
+dups = {k: v for k, v in seen.items() if len(v) > 1}
+for k, v in dups.items():
+    print(f"DUP {sorted(v)}: {k}")
+ok &= not dups
+print(f"중복 문장: {len(dups)}건")
 sys.exit(0 if ok else 1)
