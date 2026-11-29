@@ -25,7 +25,7 @@ stats: [thaler2004]
 - **위험반응 · G 단단한**: {{evidence.risk}} 위기 때 가족이 기대는 중심이에요.
 <!-- /variant -->
 <!-- variant:W -->
-- **위험반응 · W 섬세한**: {{evidence.risk}} 작은 신호도 먼저 대비해요.
+- **위험반응 · W 섬세한**: {{evidence.risk}} 살림을 지키려는 마음이 대비를 앞당겨요.
 <!-- /variant -->
 
 ## ④ 금융 초능력
