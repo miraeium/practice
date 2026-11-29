@@ -10,3 +10,8 @@ out/
 coverage/
 *.log
 .DS_Store
+
+# generated content (npm run content)
+lib/content/generated/
+*.tsbuildinfo
+next-env.d.ts
