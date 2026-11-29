@@ -1,0 +1,11 @@
+{
+ "A": {"name":"딥 네이비 신뢰형","source":"https://colorhunt.co/palette/1b365d005a9c60c1e5a0e0ef","palette":["1B365D","005A9C","60C1E5","A0E0EF"],
+   "light":{"bg":"#FFFFFF","surface":"#F1F8FB","text":"#0F1E33","muted":"#4A5A70","primary":"#005A9C","onPrimary":"#FFFFFF","accent":"#60C1E5","soft":"#A0E0EF","brand":"#1B365D"},
+   "dark":{"bg":"#0C1828","surface":"#1B365D","text":"#EEF7FB","muted":"#A9BED3","primary":"#60C1E5","onPrimary":"#0C1828","accent":"#A0E0EF","soft":"#24497A","brand":"#A0E0EF"}},
+ "B": {"name":"민트 그로스형","source":"https://colorhunt.co/palette/0b132b1c25413a506b5bc0be","palette":["0B132B","1C2541","3A506B","5BC0BE"],
+   "light":{"bg":"#FFFFFF","surface":"#F0F7F7","text":"#0B132B","muted":"#3A506B","primary":"#1C2541","onPrimary":"#FFFFFF","accent":"#5BC0BE","soft":"#D6EFEE","brand":"#1C2541"},
+   "dark":{"bg":"#0B132B","surface":"#1C2541","text":"#EEF4F6","muted":"#9FB0C4","primary":"#5BC0BE","onPrimary":"#0B132B","accent":"#5BC0BE","soft":"#3A506B","brand":"#5BC0BE"}},
+ "C": {"name":"인디고 코랄형","source":"https://colorhunt.co/palette/16115e3730aaff653fffc85c","palette":["16115E","3730AA","FF653F","FFC85C"],
+   "light":{"bg":"#FFFFFF","surface":"#FFF7E8","text":"#16115E","muted":"#4B4780","primary":"#3730AA","onPrimary":"#FFFFFF","accent":"#FF653F","soft":"#FFC85C","brand":"#16115E"},
+   "dark":{"bg":"#0E0A3C","surface":"#16115E","text":"#F6F4FF","muted":"#B9B5E6","primary":"#FFC85C","onPrimary":"#16115E","accent":"#FF653F","soft":"#3730AA","brand":"#FFC85C"}}
+}
