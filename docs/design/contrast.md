@@ -1,0 +1,32 @@
+| 모드 | 조합 | 대비 | 기준 | 결과 |
+|---|---|---|---|---|
+| light | text / bg | 18.4 | 4.5 | 통과 |
+| light | text / surface | 16.9 | 4.5 | 통과 |
+| light | text / surface-2 | 15.5 | 4.5 | 통과 |
+| light | text-muted / bg | 8.3 | 4.5 | 통과 |
+| light | text-muted / surface | 7.6 | 4.5 | 통과 |
+| light | on-primary / primary | 15.1 | 4.5 | 통과 |
+| light | accent-strong / bg | 5.7 | 4.5 | 통과 |
+| light | danger / bg | 6.6 | 4.5 | 통과 |
+| light | success / bg | 6.1 | 4.5 | 통과 |
+| light | notice-text / notice-bg | 8.7 | 4.5 | 통과 |
+| light | text / accent-soft | 15.3 | 4.5 | 통과 |
+| light | focus / bg | 5.7 | 3 | 통과 |
+| light | gauge-fill / gauge-track | 11.6 | 3 | 통과 |
+| light | gauge-fill / surface | 13.9 | 3 | 통과 |
+| light | border / bg | 1.4 | 1.0 | 통과 |
+| dark | text / bg | 16.6 | 4.5 | 통과 |
+| dark | text / surface | 13.6 | 4.5 | 통과 |
+| dark | text / surface-2 | 11.7 | 4.5 | 통과 |
+| dark | text-muted / bg | 8.3 | 4.5 | 통과 |
+| dark | text-muted / surface | 6.8 | 4.5 | 통과 |
+| dark | on-primary / primary | 8.5 | 4.5 | 통과 |
+| dark | accent-strong / bg | 10.6 | 4.5 | 통과 |
+| dark | danger / bg | 8.1 | 4.5 | 통과 |
+| dark | success / bg | 10.1 | 4.5 | 통과 |
+| dark | notice-text / notice-bg | 11.2 | 4.5 | 통과 |
+| dark | text / accent-soft | 10.6 | 4.5 | 통과 |
+| dark | focus / bg | 10.6 | 3 | 통과 |
+| dark | gauge-fill / gauge-track | 5.3 | 3 | 통과 |
+| dark | gauge-fill / surface | 7.0 | 3 | 통과 |
+| dark | border / bg | 2.2 | 1.0 | 통과 |
