@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>머니코드 배포 설정</title><style>
+/* VOICE: 차분한 설치 안내서 · IDEA: 체크리스트 카드 · PICTURE: 큰 복사 버튼
+   COLOUR and TYPE: 머니코드 B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0B132B);--s:light-dark(#F0F7F7,#1C2541);--ink:light-dark(#0B132B,#EEF4F6);--mu:light-dark(#3A506B,#9FB0C4);--p:light-dark(#1C2541,#5BC0BE);--op:light-dark(#fff,#0B132B);--a:light-dark(#23716F,#7FD3D1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
+main{max-width:480px;margin:0 auto;padding:20px 18px 48px}h1{font-size:26px;line-height:1.25;margin:4px 0 6px}
+.mu{color:var(--mu);font-size:14px}ol{padding-left:20px}li{margin:8px 0}b{font-weight:700}
+.card{background:var(--s);border-radius:18px;padding:16px;margin:14px 0}
+button{width:100%;height:56px;border:0;border-radius:14px;background:var(--p);color:var(--op);font:700 18px/1 inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+.ok{color:var(--a);font-weight:700;text-align:center;min-height:24px;margin:8px 0 0}
+.row{border-top:1px solid color-mix(in srgb,var(--mu) 30%,transparent);padding:12px 0}.row:first-of-type{border-top:0}.k{font:700 14px/1.4 ui-monospace,monospace;word-break:break-all}.v{font:13px/1.4 ui-monospace,monospace;word-break:break-all;color:var(--mu);margin:4px 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sm{height:42px;font-size:14px}.warn{color:#B42318}.tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 6px;margin-left:6px;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a)}</style></head><body><main>
+<p class="mu">머니코드 · 테스트 링크 설정</p>
+<h1>Vercel 환경변수 7개</h1>
+<p class="ok" id="msg" aria-live="polite"></p>
+
+<div class="card"><b>A. Cloudflare Turnstile 키 만들기</b><ol>
+<li><a href="https://dash.cloudflare.com/sign-up">dash.cloudflare.com</a>에서 가입·로그인(무료)</li>
+<li>왼쪽 메뉴 <b>Turnstile</b> → <b>Add widget</b>(또는 Add site)</li>
+<li>Widget name: <b>moneycode</b></li>
+<li>Hostname: <b>moneycode-seven.vercel.app</b> 추가</li>
+<li>Widget Mode: <b>Managed</b> → 사전 승인(Pre-clearance)은 <b>No</b> → <b>Create</b></li>
+<li><b>Site Key</b>와 <b>Secret Key</b>가 나와요. 아래 표의 두 칸에 쓰여요</li></ol></div>
+
+<div class="card"><b>B. Vercel에 넣기</b><ol>
+<li>Vercel 프로젝트 <b>moneycode</b> → <b>Settings</b> → <b>Environment Variables</b></li>
+<li>아래 7개를 하나씩: <b>Key</b>에 이름, <b>Value</b>에 값 → Environments는 <b>Production·Preview·Development 모두</b> → <b>Save</b></li>
+<li>비밀값 3개는 <b>Sensitive</b> 옵션이 보이면 켜 주세요</li>
+<li>다 넣었으면 <b>Deployments</b> → 맨 위 배포의 <b>⋯</b> → <b>Redeploy</b></li></ol>
+<p class="mu warn">비밀값(Secret)은 Vercel 화면에만 붙여넣고, 채팅·메신저에는 보내지 마세요.</p></div>
+
+<div class="card"><div class="row"><div class="k">NEXT_PUBLIC_SITE_URL<span class="tag">공개값</span></div><div class="v">https://moneycode-seven.vercel.app</div><div class="two"><button class="sm" type="button" data-c="NEXT_PUBLIC_SITE_URL">이름 복사</button><button class="sm" type="button" data-c="https://moneycode-seven.vercel.app">값 복사</button></div></div><div class="row"><div class="k">SUPABASE_URL<span class="tag">공개값</span></div><div class="v">https://dnsmjosznkoxoqobiise.supabase.co</div><div class="two"><button class="sm" type="button" data-c="SUPABASE_URL">이름 복사</button><button class="sm" type="button" data-c="https://dnsmjosznkoxoqobiise.supabase.co">값 복사</button></div></div><div class="row"><div class="k">MONEYCODE_PREVIEW<span class="tag">테스트 링크 모드</span></div><div class="v">1</div><div class="two"><button class="sm" type="button" data-c="MONEYCODE_PREVIEW">이름 복사</button><button class="sm" type="button" data-c="1">값 복사</button></div></div><div class="row"><div class="k">APP_HMAC_SECRET<span class="tag">비밀값 · 이 페이지에서 생성</span></div><div class="v" id="gen">생성 중…</div><div class="two"><button class="sm" type="button" data-c="APP_HMAC_SECRET">이름 복사</button><button class="sm" type="button" id="genbtn">값 복사</button></div><p class="mu">이 값은 이 휴대폰 화면에서만 만들어져요. 새로고침하면 바뀌니, 복사해 Vercel에 넣은 뒤엔 다시 만들 필요 없어요.</p></div><div class="row"><div class="k">SUPABASE_SERVICE_ROLE_KEY<span class="tag">비밀값 · Supabase에서 복사</span></div><div class="v">Supabase → Project Settings → API Keys → Secret keys(sb_secret_…) 또는 Legacy의 service_role → Reveal → 복사</div><button class="sm" type="button" data-c="SUPABASE_SERVICE_ROLE_KEY">이름 복사</button></div><div class="row"><div class="k">NEXT_PUBLIC_TURNSTILE_SITE_KEY<span class="tag">공개값 · Cloudflare에서 복사</span></div><div class="v">Cloudflare Turnstile 위젯의 Site Key</div><button class="sm" type="button" data-c="NEXT_PUBLIC_TURNSTILE_SITE_KEY">이름 복사</button></div><div class="row"><div class="k">TURNSTILE_SECRET_KEY<span class="tag">비밀값 · Cloudflare에서 복사</span></div><div class="v">Cloudflare Turnstile 위젯의 Secret Key</div><button class="sm" type="button" data-c="TURNSTILE_SECRET_KEY">이름 복사</button></div></div>
+</main><script>{
+const msg=document.getElementById('msg');
+async function copy(t,label){try{await navigator.clipboard.writeText(t);msg.textContent=label+' 복사했어요';}catch(e){msg.textContent='자동 복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요';}setTimeout(()=>msg.textContent='',2500);window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.c,b.textContent.includes('이름')?'이름을':'값을')));
+const a=new Uint8Array(36);crypto.getRandomValues(a);
+const s=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const g=document.getElementById('gen');g.textContent=s;
+document.getElementById('genbtn').addEventListener('click',()=>copy(s,'비밀값을'));
+}</script></body></html>
