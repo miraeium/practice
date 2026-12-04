@@ -6,6 +6,9 @@ import { z } from 'zod';
  * 운영(production)에서는 전부 필수, 로컬 개발·테스트에서는 비어 있으면 메모리 저장소·모의 발송으로 동작.
  */
 const schema = z.object({
+  /** 머니코드 전용 이름(우선). Vercel의 Supabase 자동 연동 값(SUPABASE_*)과 부딪히지 않게 함 */
+  MONEYCODE_SUPABASE_URL: z.url().optional(),
+  MONEYCODE_SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   SUPABASE_URL: z.url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   RESEND_API_KEY: z.string().min(10).optional(),
@@ -24,7 +27,13 @@ let cached: ServerEnv | null = null;
 
 export function env(): ServerEnv {
   if (cached) return cached;
-  const parsed = schema.parse(process.env);
+  const raw = schema.parse(process.env);
+  // 전용 이름이 있으면 그 값을 쓴다
+  const parsed: ServerEnv = {
+    ...raw,
+    SUPABASE_URL: raw.MONEYCODE_SUPABASE_URL ?? raw.SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: raw.MONEYCODE_SUPABASE_SERVICE_ROLE_KEY ?? raw.SUPABASE_SERVICE_ROLE_KEY,
+  };
   if (process.env.NODE_ENV === 'production' && parsed.MONEYCODE_STORE !== 'memory') {
     // 테스트 링크도 연락처를 받으므로 봇 방지(Turnstile)는 항상 필수(D-21)
     const base = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'APP_HMAC_SECRET', 'NEXT_PUBLIC_SITE_URL', 'TURNSTILE_SECRET_KEY'] as const;
