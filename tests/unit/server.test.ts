@@ -156,7 +156,7 @@ describe('휴대폰 번호 (D-20)', () => {
     const { POST: contact } = await import('@/app/api/contact/route');
     const res = await submit(json({ answers: allA, questionVersion: content.questions.version }));
     const { publicId } = (await res.json()) as { publicId: string };
-    const body = { publicId, name: '이저축', phone: '010-9876-5432', ageConfirmed: true, consentPrivacy: true, consentSmsNotice: true };
+    const body = { publicId, name: '이저축', phone: '010-9876-5432', ageConfirmed: true, consentPrivacy: true, consentSmsNotice: true, turnstileToken: 'XXXX.DUMMY.TOKEN' };
     expect((await contact(json(body))).status).toBe(404); // 정식 모드
     vi.stubEnv('MONEYCODE_PREVIEW', '1');
     resetEnvCache();

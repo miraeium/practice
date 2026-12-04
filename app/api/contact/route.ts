@@ -5,6 +5,7 @@ import { isPreviewMode } from '@/lib/server/env';
 import { hitRateLimit } from '@/lib/server/rate-limit';
 import { clientIp } from '@/lib/server/request';
 import { ContactConflictError, getStore } from '@/lib/server/store';
+import { verifyTurnstile } from '@/lib/server/turnstile';
 
 type FieldKey = 'name' | 'phone' | 'ageConfirmed' | 'consentPrivacy';
 const FIELDS: readonly FieldKey[] = ['name', 'phone', 'ageConfirmed', 'consentPrivacy'];
@@ -35,8 +36,12 @@ export async function POST(request: Request) {
     return fail(400, '입력 내용을 확인해 주세요', fieldErrors);
   }
   const input = parsed.data;
+  const ip = clientIp(request);
   try {
-    if (!(await hitRateLimit('contact_ip', clientIp(request)))) return fail(429, '요청이 많아요. 1시간 뒤 다시 시도해 주세요');
+    if (!(await verifyTurnstile(input.turnstileToken, ip))) {
+      return fail(403, '자동 입력 방지 확인에 실패했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요');
+    }
+    if (!(await hitRateLimit('contact_ip', ip))) return fail(429, '요청이 많아요. 1시간 뒤 다시 시도해 주세요');
     if (!(await hitRateLimit('contact_phone', input.phone))) return fail(429, '이 번호로는 오늘 더 신청할 수 없어요');
     const store = getStore();
     const result = await store.getResult(input.publicId);

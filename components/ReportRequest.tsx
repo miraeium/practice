@@ -63,7 +63,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) return;
-    if (isReport && !token) {
+    if (!token) {
       setErrors({ form: '자동 입력 방지 확인을 기다리고 있어요. 잠시 후 다시 눌러 주세요' });
       return;
     }
@@ -74,7 +74,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
       : { consentConsult: false, consentSmsNotice: false, consentSmsMarketing: false };
     const payload = isReport
       ? { publicId, name: form.name.trim(), email: form.email.trim(), phone, ageConfirmed: true, consentPrivacy: true, consentMarketing: form.consentMarketing, ...purposes, turnstileToken: token }
-      : { publicId, name: form.name.trim(), phone, ageConfirmed: true, consentPrivacy: true, ...purposes };
+      : { publicId, name: form.name.trim(), phone, ageConfirmed: true, consentPrivacy: true, ...purposes, turnstileToken: token };
     try {
       const res = await fetch(isReport ? '/api/send-report' : '/api/contact', {
         method: 'POST',
@@ -173,7 +173,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
     <fieldset className="space-y-3 rounded-card bg-surface p-4">
       <legend className="sr-only">휴대폰 번호 사용 목적</legend>
       <p className="text-caption text-text-muted">번호를 쓰실 곳을 골라 주세요. 고른 목적으로만 연락드려요.</p>
-      {check('consentConsult', '1:1 재무상담 연락 받기', false, CONSENT_TEXT.consult)}
+      {check('consentConsult', '1:1 재무상담 연락 받기(보험·금융상품 안내 포함)', false, CONSENT_TEXT.consult)}
       {check('consentSmsNotice', '서비스 알림 문자 받기(리포트 링크·재검사 안내)', false, CONSENT_TEXT.smsNotice)}
       {check('consentSmsMarketing', '문자로 강의·이벤트 소식 받기(광고)', false, CONSENT_TEXT.smsMarketing)}
     </fieldset>
@@ -225,7 +225,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
             <p className="text-body-sm text-text-muted">
               {isReport
                 ? '9가지 분석과 30일 액션 체크리스트를 이메일로 보내드려요.'
-                : '원하시는 분께만 1:1 재무상담 안내나 새 소식을 보내드려요. 신청하지 않아도 리포트는 그대로 볼 수 있어요.'}
+                : '원하시는 분께만 1:1 재무상담 안내나 새 소식을 보내드려요. 상담에서는 보험 등 금융상품 안내가 있을 수 있어요. 신청하지 않아도 리포트는 그대로 볼 수 있어요.'}
             </p>
             {input('name', '이름', 'text', 'name')}
             {isReport ? input('email', '이메일', 'email', 'email') : null}
@@ -248,7 +248,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
               {check('consentPrivacy', '개인정보 수집·이용 동의', true, CONSENT_TEXT.privacy)}
               {isReport ? check('consentMarketing', '이메일로 강의·이벤트 소식 받기(광고)', false, CONSENT_TEXT.marketing) : null}
             </div>
-            {isReport ? <Turnstile onToken={setToken} /> : null}
+            <Turnstile onToken={setToken} />
             {errors.form ? (
               <p role="alert" className="text-body-sm text-danger">
                 {errors.form}

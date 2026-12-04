@@ -61,6 +61,7 @@ export const contactSchema = z
     ageConfirmed: z.literal(true, '만 14세 이상인 경우에만 신청할 수 있어요'),
     consentPrivacy: z.literal(true, '개인정보 수집·이용에 동의해 주세요'),
     ...phonePurposes,
+    turnstileToken: z.string().min(1).max(2048),
   })
   .superRefine((v, ctx) => {
     if (!hasPurpose(v)) ctx.addIssue({ code: 'custom', path: ['phone'], message: PURPOSE_MSG });

@@ -26,8 +26,9 @@ export function env(): ServerEnv {
   if (cached) return cached;
   const parsed = schema.parse(process.env);
   if (process.env.NODE_ENV === 'production' && parsed.MONEYCODE_STORE !== 'memory') {
-    const base = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'APP_HMAC_SECRET', 'NEXT_PUBLIC_SITE_URL'] as const;
-    const mail = ['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'MAIL_FROM'] as const;
+    // 테스트 링크도 연락처를 받으므로 봇 방지(Turnstile)는 항상 필수(D-21)
+    const base = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'APP_HMAC_SECRET', 'NEXT_PUBLIC_SITE_URL', 'TURNSTILE_SECRET_KEY'] as const;
+    const mail = ['RESEND_API_KEY', 'MAIL_FROM'] as const;
     const required = parsed.MONEYCODE_PREVIEW === '1' ? [...base] : [...base, ...mail];
     const missing = required.filter((k) => !parsed[k]);
     if (missing.length) throw new Error(`운영 환경변수 누락: ${missing.join(', ')}`);
