@@ -5,9 +5,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PGBIN="${PGBIN:-/usr/lib/postgresql/16/bin}"
 WORK="$(mktemp -d)"
 PORT="${PGPORT_TEST:-54329}"
-cleanup() { "$PGBIN/pg_ctl" -D "$WORK/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$WORK"; }
-trap cleanup EXIT
 if [ "$(id -u)" = "0" ]; then RUNAS="su postgres -s /bin/bash -c"; chown -R postgres "$WORK"; else RUNAS="bash -c"; fi
+cleanup() { $RUNAS "$PGBIN/pg_ctl -D $WORK/data -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$WORK"; }
+trap cleanup EXIT
 $RUNAS "$PGBIN/initdb -D $WORK/data -A trust -U postgres >/dev/null"
 $RUNAS "$PGBIN/pg_ctl -D $WORK/data -o '-p $PORT -k $WORK' -l $WORK/log start -w >/dev/null"
 PSQL=(psql -h "$WORK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -X)

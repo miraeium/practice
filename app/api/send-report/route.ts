@@ -4,12 +4,12 @@ import { sendReportSchema } from '@/lib/schemas';
 import { sendReportMail } from '@/lib/server/mailer';
 import { hitRateLimit } from '@/lib/server/rate-limit';
 import { clientIp } from '@/lib/server/request';
-import { getStore } from '@/lib/server/store';
+import { ContactConflictError, getStore } from '@/lib/server/store';
 import { isPreviewMode } from '@/lib/server/env';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 
-type FieldKey = 'name' | 'email' | 'ageConfirmed' | 'consentPrivacy';
-const FIELDS: readonly FieldKey[] = ['name', 'email', 'ageConfirmed', 'consentPrivacy'];
+type FieldKey = 'name' | 'email' | 'phone' | 'ageConfirmed' | 'consentPrivacy';
+const FIELDS: readonly FieldKey[] = ['name', 'email', 'phone', 'ageConfirmed', 'consentPrivacy'];
 
 const fail = (status: number, error: string, fieldErrors?: Partial<Record<FieldKey, string>>) =>
   NextResponse.json({ error, ...(fieldErrors ? { fieldErrors } : {}) }, { status });
@@ -62,7 +62,11 @@ export async function POST(request: Request) {
       publicId: input.publicId,
       name: input.name,
       email: input.email,
+      phone: input.phone,
       consentMarketing: input.consentMarketing,
+      consentConsult: input.consentConsult,
+      consentSmsNotice: input.consentSmsNotice,
+      consentSmsMarketing: input.consentSmsMarketing,
       consentVersion: CONSENT_VERSION,
       utmSource: result.utmSource,
     });
@@ -74,6 +78,11 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof ContactConflictError) {
+      return fail(409, '입력한 이메일과 휴대폰 번호가 서로 다른 신청에 이미 등록돼 있어요', {
+        phone: '이 번호는 다른 이메일로 이미 등록돼 있어요. 번호를 비우거나 확인해 주세요',
+      });
+    }
     console.error('send-report failed', error);
     return fail(500, '잠시 후 다시 시도해 주세요');
   }

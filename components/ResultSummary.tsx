@@ -66,6 +66,7 @@ export function ResultSummary({ view, reveal, preview }: { view: ResultView; rev
           <Link href={`/result/${view.publicId}?report=full`} className="btn-primary">
             전체 리포트 보기
           </Link>
+          <ReportRequest publicId={view.publicId} mode="contact" />
         </section>
       ) : (
         <ReportRequest publicId={view.publicId} />

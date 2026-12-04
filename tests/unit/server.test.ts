@@ -134,3 +134,34 @@ describe('테스트 링크 모드', () => {
     expect((await sendReport(json(validReport('e'.repeat(21))))).status).toBe(503);
   });
 });
+
+describe('휴대폰 번호 (D-20)', () => {
+  it('하이픈·공백을 정리하고 형식을 검사한다', async () => {
+    const { phoneSchema } = await import('@/lib/schemas');
+    expect(phoneSchema.parse(' 010-1234-5678 ')).toBe('01012345678');
+    expect(phoneSchema.safeParse('02-123-4567').success).toBe(false);
+  });
+
+  it('리포트 신청: 번호는 선택, 번호를 쓰면 목적이 하나 이상 필요', async () => {
+    const res = await submit(json({ answers: allA, questionVersion: content.questions.version }));
+    const { publicId } = (await res.json()) as { publicId: string };
+    const noPurpose = await sendReport(json({ ...validReport(publicId, 'p1@example.com'), phone: '010-1111-2222' }));
+    expect(noPurpose.status).toBe(400);
+    expect(((await noPurpose.json()) as { fieldErrors?: { phone?: string } }).fieldErrors?.phone).toContain('목적');
+    const ok = await sendReport(json({ ...validReport(publicId, 'p1@example.com'), phone: '010-1111-2222', consentConsult: true }, '192.0.2.50'));
+    expect(ok.status).toBe(200);
+  });
+
+  it('테스트 링크 연락처 등록: 테스트 모드에서만 열리고, 번호와 목적이 필요', async () => {
+    const { POST: contact } = await import('@/app/api/contact/route');
+    const res = await submit(json({ answers: allA, questionVersion: content.questions.version }));
+    const { publicId } = (await res.json()) as { publicId: string };
+    const body = { publicId, name: '이저축', phone: '010-9876-5432', ageConfirmed: true, consentPrivacy: true, consentSmsNotice: true };
+    expect((await contact(json(body))).status).toBe(404); // 정식 모드
+    vi.stubEnv('MONEYCODE_PREVIEW', '1');
+    resetEnvCache();
+    expect((await contact(json({ ...body, consentSmsNotice: false }))).status).toBe(400);
+    expect((await contact(json(body))).status).toBe(200);
+    expect((await getStore().getResult(publicId))?.reportUnlocked).toBe(true);
+  });
+});

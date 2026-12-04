@@ -3,13 +3,15 @@ import { hashKey } from './crypto';
 import { isSupabaseEnabled } from './env';
 import { supabaseAdmin } from './supabase';
 
-export type Bucket = 'submit_ip' | 'report_ip' | 'report_email';
+export type Bucket = 'submit_ip' | 'report_ip' | 'report_email' | 'contact_ip' | 'contact_phone';
 
 /** 한도 (implementation-plan.md §3) */
 export const LIMITS: Record<Bucket, { limit: number; windowMs: number; interval: string }> = {
   submit_ip: { limit: 30, windowMs: 3_600_000, interval: '1 hour' },
   report_ip: { limit: 5, windowMs: 3_600_000, interval: '1 hour' },
   report_email: { limit: 3, windowMs: 86_400_000, interval: '1 day' },
+  contact_ip: { limit: 5, windowMs: 3_600_000, interval: '1 hour' },
+  contact_phone: { limit: 3, windowMs: 86_400_000, interval: '1 day' },
 };
 
 const memory = new Map<string, number[]>();

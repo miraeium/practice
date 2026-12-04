@@ -29,8 +29,12 @@ export interface NewResult {
 export interface LeadInput {
   publicId: string;
   name: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   consentMarketing: boolean;
+  consentConsult: boolean;
+  consentSmsNotice: boolean;
+  consentSmsMarketing: boolean;
   consentVersion: string;
   utmSource: string | null;
 }
@@ -51,20 +55,32 @@ export interface EmailLog {
   error: string | null;
 }
 
+/** 입력한 이메일과 번호가 서로 다른 기존 신청에 이미 쓰인 경우 */
+export class ContactConflictError extends Error {
+  constructor() {
+    super('CONTACT_CONFLICT');
+    this.name = 'ContactConflictError';
+  }
+}
+
 export interface ResultStore {
   createResult(result: NewResult): Promise<void>;
   getResult(publicId: string): Promise<StoredResult | null>;
   /** 리드 upsert + 결과 연결. 결과가 없으면 null */
   upsertLeadAndLink(input: LeadInput): Promise<LinkedLead | null>;
   logEmail(log: EmailLog): Promise<void>;
-  unsubscribe(leadId: string): Promise<boolean>;
+  unsubscribe(leadId: string, channel?: 'email' | 'sms'): Promise<boolean>;
 }
 
 // ───────────────────────────────────────────── 메모리 (로컬·테스트)
 interface MemLead {
   id: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   consentMarketing: boolean;
+  consentConsult: boolean;
+  consentSmsNotice: boolean;
+  consentSmsMarketing: boolean;
   unsubscribedAt: string | null;
 }
 const g = globalThis as unknown as {
@@ -86,11 +102,33 @@ export const memoryStore: ResultStore = {
   async upsertLeadAndLink(input) {
     const r = results().get(input.publicId);
     if (!r) return null;
-    const email = input.email.toLowerCase();
-    const existing = [...leads().values()].find((l) => l.email === email);
-    const lead: MemLead = existing ?? { id: crypto.randomUUID(), email, consentMarketing: false, unsubscribedAt: null };
-    lead.consentMarketing = input.consentMarketing;
-    if (input.consentMarketing) lead.unsubscribedAt = null;
+    const email = input.email?.toLowerCase() ?? null;
+    const all = [...leads().values()];
+    const byEmail = email ? all.find((l) => l.email === email) : undefined;
+    const byPhone = input.phone ? all.find((l) => l.phone === input.phone) : undefined;
+    if (byEmail && byPhone && byEmail.id !== byPhone.id) throw new ContactConflictError();
+    const lead: MemLead = byEmail ??
+      byPhone ?? {
+        id: crypto.randomUUID(),
+        email: null,
+        phone: null,
+        consentMarketing: false,
+        consentConsult: false,
+        consentSmsNotice: false,
+        consentSmsMarketing: false,
+        unsubscribedAt: null,
+      };
+    if (email) {
+      lead.email = email;
+      lead.consentMarketing = input.consentMarketing;
+      if (input.consentMarketing) lead.unsubscribedAt = null;
+    }
+    if (input.phone) {
+      lead.phone = input.phone;
+      lead.consentConsult = input.consentConsult;
+      lead.consentSmsNotice = input.consentSmsNotice;
+      lead.consentSmsMarketing = input.consentSmsMarketing;
+    }
     leads().set(lead.id, lead);
     r.reportUnlocked = true;
     return { leadId: lead.id, responseId: r.id, typeCode: r.typeCode };
@@ -98,11 +136,17 @@ export const memoryStore: ResultStore = {
   async logEmail(log) {
     memoryEmailLogs().push(log);
   },
-  async unsubscribe(leadId) {
+  async unsubscribe(leadId, channel = 'email') {
     const l = leads().get(leadId);
     if (!l) return false;
-    l.consentMarketing = false;
-    l.unsubscribedAt ??= new Date().toISOString();
+    if (channel === 'email') {
+      l.consentMarketing = false;
+      l.unsubscribedAt ??= new Date().toISOString();
+    } else {
+      l.consentSmsMarketing = false;
+      if (!l.consentConsult && !l.consentSmsNotice) l.phone = null;
+      if (!l.email && !l.phone) leads().delete(leadId);
+    }
     return true;
   },
 };
@@ -158,13 +202,18 @@ export const supabaseStore: ResultStore = {
         p_public_id: input.publicId,
         p_name: input.name,
         p_email: input.email,
+        p_phone: input.phone,
         p_consent_marketing: input.consentMarketing,
+        p_consent_consult: input.consentConsult,
+        p_consent_sms_notice: input.consentSmsNotice,
+        p_consent_sms_marketing: input.consentSmsMarketing,
         p_consent_version: input.consentVersion,
         p_utm_source: input.utmSource,
       })
       .maybeSingle<{ lead_id: string; response_id: string; type_code: string }>();
     if (error) {
       if (error.code === 'P0002') return null;
+      if (error.code === '23505') throw new ContactConflictError();
       throw new Error(`리드 저장 실패: ${error.message}`);
     }
     if (!data) return null;
@@ -182,8 +231,8 @@ export const supabaseStore: ResultStore = {
     });
     if (error) console.error('email_logs 기록 실패', error.message);
   },
-  async unsubscribe(leadId) {
-    const { data, error } = await supabaseAdmin().rpc('unsubscribe_lead', { p_lead_id: leadId });
+  async unsubscribe(leadId, channel = 'email') {
+    const { data, error } = await supabaseAdmin().rpc('unsubscribe_lead', { p_lead_id: leadId, p_channel: channel });
     if (error) throw new Error(`수신거부 처리 실패: ${error.message}`);
     return data === true;
   },
