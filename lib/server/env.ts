@@ -14,6 +14,8 @@ const schema = z.object({
   MAIL_FROM: z.string().min(3).optional(),
   NEXT_PUBLIC_SITE_URL: z.url().optional(),
   MONEYCODE_STORE: z.enum(['memory', 'supabase']).optional(),
+  /** '1' = 테스트 링크 모드: 이메일·Turnstile 없이 운영. 리포트 전문을 이메일 없이 공개 */
+  MONEYCODE_PREVIEW: z.enum(['1', '0']).optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;
@@ -24,9 +26,10 @@ export function env(): ServerEnv {
   if (cached) return cached;
   const parsed = schema.parse(process.env);
   if (process.env.NODE_ENV === 'production' && parsed.MONEYCODE_STORE !== 'memory') {
-    const missing = (['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'APP_HMAC_SECRET', 'MAIL_FROM', 'NEXT_PUBLIC_SITE_URL'] as const).filter(
-      (k) => !parsed[k],
-    );
+    const base = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'APP_HMAC_SECRET', 'NEXT_PUBLIC_SITE_URL'] as const;
+    const mail = ['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'MAIL_FROM'] as const;
+    const required = parsed.MONEYCODE_PREVIEW === '1' ? [...base] : [...base, ...mail];
+    const missing = required.filter((k) => !parsed[k]);
     if (missing.length) throw new Error(`운영 환경변수 누락: ${missing.join(', ')}`);
   }
   cached = parsed;
@@ -42,6 +45,11 @@ export function isSupabaseEnabled(): boolean {
   const e = env();
   if (e.MONEYCODE_STORE === 'memory') return false;
   return Boolean(e.SUPABASE_URL && e.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+/** 테스트 링크 모드(시범 응답 단계) */
+export function isPreviewMode(): boolean {
+  return env().MONEYCODE_PREVIEW === '1';
 }
 
 /** 테스트용: 캐시 초기화 */

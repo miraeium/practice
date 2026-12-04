@@ -126,3 +126,11 @@ describe('Turnstile 개발 모드', () => {
     expect(await verifyTurnstile('anything-else', '1.1.1.1')).toBe(false);
   });
 });
+
+describe('테스트 링크 모드', () => {
+  it('리포트 신청 API는 503으로 안내한다', async () => {
+    vi.stubEnv('MONEYCODE_PREVIEW', '1');
+    resetEnvCache();
+    expect((await sendReport(json(validReport('e'.repeat(21))))).status).toBe(503);
+  });
+});

@@ -5,6 +5,7 @@ import { ReportFull } from '@/components/ReportFull';
 import { publicIdSchema } from '@/lib/schemas';
 import { buildResultView } from '@/lib/server/result-view';
 import { getStore } from '@/lib/server/store';
+import { isPreviewMode } from '@/lib/server/env';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -33,13 +34,14 @@ export default async function ResultPage({ params, searchParams }: Props) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const view = await load(id);
   if (!view) notFound();
-  const wantsFull = query.report === 'full';
+  const preview = isPreviewMode();
+  const showFull = query.report === 'full' && (view.reportUnlocked || preview);
   return (
-    <main className={wantsFull && view.reportUnlocked ? 'mx-auto w-full max-w-report px-5 pb-16' : 'page'}>
-      {wantsFull && view.reportUnlocked ? (
+    <main className={showFull ? 'mx-auto w-full max-w-report px-5 pb-16' : 'page'}>
+      {showFull ? (
         <ReportFull view={view} sent={query.sent === '1'} mailFailed={query.mail === 'failed'} />
       ) : (
-        <ResultSummary view={view} reveal={query.new === '1'} />
+        <ResultSummary view={view} reveal={query.new === '1'} preview={preview} />
       )}
     </main>
   );

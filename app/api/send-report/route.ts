@@ -5,6 +5,7 @@ import { sendReportMail } from '@/lib/server/mailer';
 import { hitRateLimit } from '@/lib/server/rate-limit';
 import { clientIp } from '@/lib/server/request';
 import { getStore } from '@/lib/server/store';
+import { isPreviewMode } from '@/lib/server/env';
 import { verifyTurnstile } from '@/lib/server/turnstile';
 
 type FieldKey = 'name' | 'email' | 'ageConfirmed' | 'consentPrivacy';
@@ -18,6 +19,7 @@ const fail = (status: number, error: string, fieldErrors?: Partial<Record<FieldK
  * (docs/implementation-plan.md §3)
  */
 export async function POST(request: Request) {
+  if (isPreviewMode()) return fail(503, '테스트 버전에서는 이메일 리포트를 아직 보내지 않아요');
   let body: unknown;
   try {
     body = await request.json();

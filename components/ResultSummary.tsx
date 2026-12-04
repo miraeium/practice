@@ -7,7 +7,7 @@ import { ReportRequest } from './ReportRequest';
 import type { ResultView } from '@/lib/server/result-view';
 
 /** 결과 요약 화면 (design-system.md §5.3) */
-export function ResultSummary({ view, reveal }: { view: ResultView; reveal: boolean }) {
+export function ResultSummary({ view, reveal, preview }: { view: ResultView; reveal: boolean; preview: boolean }) {
   const power = view.blocks[3]?.markdown.split('\n').find((l) => /^\d\. /.test(l)) ?? '';
   const action = view.blocks[6]?.markdown.split('\n').find((l) => l.startsWith('- [ ]')) ?? '';
   const [base, risk] = view.typeCode.split('-');
@@ -60,8 +60,17 @@ export function ResultSummary({ view, reveal }: { view: ResultView; reveal: bool
       </section>
 
       <ShareButtons typeCode={view.typeCode} nickname={view.nickname} />
-      <ReportRequest publicId={view.publicId} />
-      {view.reportUnlocked ? (
+      {preview ? (
+        <section className="card space-y-2 text-center">
+          <p className="text-body-sm text-text-muted">테스트 버전이에요. 이메일 리포트는 준비 중이라, 전체 리포트를 바로 보여드려요.</p>
+          <Link href={`/result/${view.publicId}?report=full`} className="btn-primary">
+            전체 리포트 보기
+          </Link>
+        </section>
+      ) : (
+        <ReportRequest publicId={view.publicId} />
+      )}
+      {!preview && view.reportUnlocked ? (
         <Link href={`/result/${view.publicId}?report=full`} className="block text-center text-body-sm text-accent-strong underline">
           전체 리포트 다시 보기
         </Link>
