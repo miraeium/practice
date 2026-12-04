@@ -1,0 +1,50 @@
+import 'server-only';
+import { z } from 'zod';
+
+/**
+ * 서버 환경변수 — 비밀키는 이 모듈에서만 읽는다(CLAUDE.md §3-4).
+ * 운영(production)에서는 전부 필수, 로컬 개발·테스트에서는 비어 있으면 메모리 저장소·모의 발송으로 동작.
+ */
+const schema = z.object({
+  SUPABASE_URL: z.url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+  RESEND_API_KEY: z.string().min(10).optional(),
+  TURNSTILE_SECRET_KEY: z.string().min(10).optional(),
+  APP_HMAC_SECRET: z.string().min(32).optional(),
+  MAIL_FROM: z.string().min(3).optional(),
+  NEXT_PUBLIC_SITE_URL: z.url().optional(),
+  MONEYCODE_STORE: z.enum(['memory', 'supabase']).optional(),
+});
+
+export type ServerEnv = z.infer<typeof schema>;
+
+let cached: ServerEnv | null = null;
+
+export function env(): ServerEnv {
+  if (cached) return cached;
+  const parsed = schema.parse(process.env);
+  if (process.env.NODE_ENV === 'production' && parsed.MONEYCODE_STORE !== 'memory') {
+    const missing = (['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'APP_HMAC_SECRET', 'MAIL_FROM', 'NEXT_PUBLIC_SITE_URL'] as const).filter(
+      (k) => !parsed[k],
+    );
+    if (missing.length) throw new Error(`운영 환경변수 누락: ${missing.join(', ')}`);
+  }
+  cached = parsed;
+  return parsed;
+}
+
+/** 로컬 개발 전용 HMAC 키(운영에서는 env() 검증으로 반드시 실제 값 사용) */
+export function hmacSecret(): string {
+  return env().APP_HMAC_SECRET ?? 'local-dev-only-hmac-secret-not-for-production';
+}
+
+export function isSupabaseEnabled(): boolean {
+  const e = env();
+  if (e.MONEYCODE_STORE === 'memory') return false;
+  return Boolean(e.SUPABASE_URL && e.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+/** 테스트용: 캐시 초기화 */
+export function resetEnvCache() {
+  cached = null;
+}

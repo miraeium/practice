@@ -3,6 +3,8 @@ import { nanoid } from 'nanoid';
 import { questionSet } from '@/lib/content';
 import { submitSchema } from '@/lib/schemas';
 import { InvalidAnswersError, score } from '@/lib/scoring';
+import { hitRateLimit } from '@/lib/server/rate-limit';
+import { clientIp } from '@/lib/server/request';
 import { getStore } from '@/lib/server/store';
 
 /** 답안 제출 → 서버 채점 → 결과 저장 → 공개 ID 반환 (이메일 없이 결과 요약 열람) */
@@ -22,6 +24,9 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (!(await hitRateLimit('submit_ip', clientIp(request)))) {
+      return NextResponse.json({ error: '요청이 많아요. 잠시 후 다시 시도해 주세요' }, { status: 429 });
+    }
     const result = score(questionSet, parsed.data.answers);
     const publicId = nanoid(21);
     await getStore().createResult({
@@ -31,8 +36,6 @@ export async function POST(request: Request) {
       axisScores: result.axisScores,
       questionVersion: questionSet.version,
       utmSource: parsed.data.utmSource ?? null,
-      reportUnlocked: false,
-      createdAt: new Date().toISOString(),
     });
     return NextResponse.json({ publicId }, { status: 201 });
   } catch (error) {

@@ -9,7 +9,7 @@ import type { ResultView } from '@/lib/server/result-view';
 const OPEN_BLOCKS = new Set([1, 2, 3, 4]); // D-15: ①~④ 펼침, ⑤~⑨ 접힘
 
 /** 리포트 전문 (design-system.md §5.5) */
-export function ReportFull({ view, sent }: { view: ResultView; sent: boolean }) {
+export function ReportFull({ view, sent, mailFailed }: { view: ResultView; sent: boolean; mailFailed: boolean }) {
   return (
     <div className="space-y-3">
       <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-surface/95 px-5 py-3 backdrop-blur">
@@ -21,6 +21,11 @@ export function ReportFull({ view, sent }: { view: ResultView; sent: boolean }) 
       {sent ? (
         <p role="status" className="rounded-card bg-accent-soft p-3 text-center text-body-sm">
           메일을 보냈어요. 받은편지함(또는 프로모션함)을 확인해 주세요.
+        </p>
+      ) : null}
+      {mailFailed ? (
+        <p role="alert" className="rounded-card bg-notice-bg p-3 text-center text-body-sm text-notice-text">
+          메일 발송이 지연되고 있어요. 리포트는 이 화면에서 바로 볼 수 있어요.
         </p>
       ) : null}
       <DisclaimerLine />

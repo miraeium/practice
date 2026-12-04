@@ -12,16 +12,25 @@ declare global {
   }
 }
 
-/**
- * Cloudflare Turnstile 위젯(보이지 않는 방식 우선). 사이트 키는 공개값.
- * 키가 없으면 Cloudflare 공식 테스트 키(항상 통과)를 쓴다 — 로컬 개발 전용.
- */
-const TEST_SITE_KEY = '1x00000000000000000000AA';
+/** Cloudflare Turnstile 위젯(보이지 않는 방식 우선). 사이트 키는 공개값(NEXT_PUBLIC_TURNSTILE_SITE_KEY). */
 
 export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
+  if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.NODE_ENV !== 'production') {
+    return <DevTurnstile onToken={onToken} />;
+  }
+  return <TurnstileWidget onToken={onToken} />;
+}
+
+/** 로컬 개발: 사이트 키가 없으면 개발용 토큰을 바로 넘긴다(서버도 개발 모드에서만 받아줌) */
+function DevTurnstile({ onToken }: { onToken: (token: string) => void }) {
+  useEffect(() => onToken('dev-turnstile-bypass'), [onToken]);
+  return <p className="text-caption text-text-muted">개발 모드: 자동 입력 방지 생략</p>;
+}
+
+function TurnstileWidget({ onToken }: { onToken: (token: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const idRef = useRef<string | null>(null);
-  const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || TEST_SITE_KEY;
+  const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
   const mount = () => {
     if (!ref.current || !window.turnstile || idRef.current) return;

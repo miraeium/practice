@@ -48,6 +48,13 @@ export function ReportRequest({ publicId }: { publicId: string }) {
         body: JSON.stringify({ publicId, ...form, name: form.name.trim(), email: form.email.trim(), turnstileToken: token }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string; fieldErrors?: FieldErrors };
+      if (res.status === 502) {
+        // 리포트는 열렸지만 메일만 실패: 화면 리포트로 이동하고 안내
+        dialogRef.current?.close();
+        router.push(`/result/${publicId}?report=full&mail=failed`);
+        router.refresh();
+        return;
+      }
       if (!res.ok) {
         setErrors(data.fieldErrors ?? { form: data.error ?? '잠시 후 다시 시도해 주세요' });
         setStatus('error');

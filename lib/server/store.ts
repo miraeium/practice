@@ -1,8 +1,11 @@
 import 'server-only';
 import type { Answers, AxisScores } from '../scoring';
+import { isSupabaseEnabled } from './env';
+import { supabaseAdmin } from './supabase';
 
-/** 결과 저장소 인터페이스 — 6-3에서 Supabase 구현을 붙인다. 로컬 개발·테스트는 메모리 구현. */
+/** 결과 저장소 — 운영은 Supabase, 로컬 개발·테스트는 메모리 */
 export interface StoredResult {
+  id: string;
   publicId: string;
   answers: Answers;
   typeCode: string;
@@ -14,32 +17,182 @@ export interface StoredResult {
   createdAt: string;
 }
 
-export interface ResultStore {
-  createResult(result: StoredResult): Promise<void>;
-  getResult(publicId: string): Promise<StoredResult | null>;
-  unlockReport(publicId: string): Promise<void>;
+export interface NewResult {
+  publicId: string;
+  answers: Answers;
+  typeCode: string;
+  axisScores: AxisScores;
+  questionVersion: string;
+  utmSource: string | null;
 }
 
-const globalForStore = globalThis as unknown as { __moneycodeMemory?: Map<string, StoredResult> };
+export interface LeadInput {
+  publicId: string;
+  name: string;
+  email: string;
+  consentMarketing: boolean;
+  consentVersion: string;
+  utmSource: string | null;
+}
+
+export interface LinkedLead {
+  leadId: string;
+  responseId: string;
+  typeCode: string;
+}
+
+export interface EmailLog {
+  leadId: string | null;
+  responseId: string | null;
+  kind: 'report' | 'marketing';
+  attempt: number;
+  status: 'sent' | 'failed' | 'skipped';
+  providerMessageId: string | null;
+  error: string | null;
+}
+
+export interface ResultStore {
+  createResult(result: NewResult): Promise<void>;
+  getResult(publicId: string): Promise<StoredResult | null>;
+  /** 리드 upsert + 결과 연결. 결과가 없으면 null */
+  upsertLeadAndLink(input: LeadInput): Promise<LinkedLead | null>;
+  logEmail(log: EmailLog): Promise<void>;
+  unsubscribe(leadId: string): Promise<boolean>;
+}
+
+// ───────────────────────────────────────────── 메모리 (로컬·테스트)
+interface MemLead {
+  id: string;
+  email: string;
+  consentMarketing: boolean;
+  unsubscribedAt: string | null;
+}
+const g = globalThis as unknown as {
+  __mcResults?: Map<string, StoredResult>;
+  __mcLeads?: Map<string, MemLead>;
+  __mcEmailLogs?: EmailLog[];
+};
+const results = () => (g.__mcResults ??= new Map());
+const leads = () => (g.__mcLeads ??= new Map());
+export const memoryEmailLogs = () => (g.__mcEmailLogs ??= []);
 
 export const memoryStore: ResultStore = {
-  async createResult(result) {
-    globalForStore.__moneycodeMemory ??= new Map();
-    globalForStore.__moneycodeMemory.set(result.publicId, result);
+  async createResult(r) {
+    results().set(r.publicId, { ...r, id: crypto.randomUUID(), reportUnlocked: false, createdAt: new Date().toISOString() });
   },
   async getResult(publicId) {
-    return globalForStore.__moneycodeMemory?.get(publicId) ?? null;
+    return results().get(publicId) ?? null;
   },
-  async unlockReport(publicId) {
-    const r = globalForStore.__moneycodeMemory?.get(publicId);
-    if (r) r.reportUnlocked = true;
+  async upsertLeadAndLink(input) {
+    const r = results().get(input.publicId);
+    if (!r) return null;
+    const email = input.email.toLowerCase();
+    const existing = [...leads().values()].find((l) => l.email === email);
+    const lead: MemLead = existing ?? { id: crypto.randomUUID(), email, consentMarketing: false, unsubscribedAt: null };
+    lead.consentMarketing = input.consentMarketing;
+    if (input.consentMarketing) lead.unsubscribedAt = null;
+    leads().set(lead.id, lead);
+    r.reportUnlocked = true;
+    return { leadId: lead.id, responseId: r.id, typeCode: r.typeCode };
+  },
+  async logEmail(log) {
+    memoryEmailLogs().push(log);
+  },
+  async unsubscribe(leadId) {
+    const l = leads().get(leadId);
+    if (!l) return false;
+    l.consentMarketing = false;
+    l.unsubscribedAt ??= new Date().toISOString();
+    return true;
   },
 };
 
-/** 저장소 선택: 6-3에서 Supabase 환경변수가 있으면 Supabase를 쓰도록 확장 */
+// ───────────────────────────────────────────── Supabase
+interface ResponseRow {
+  id: string;
+  public_id: string;
+  answers: Answers;
+  type_code: string;
+  axis_scores: AxisScores;
+  question_version: string;
+  utm_source: string | null;
+  lead_id: string | null;
+  created_at: string;
+}
+
+export const supabaseStore: ResultStore = {
+  async createResult(r) {
+    const { error } = await supabaseAdmin().from('responses').insert({
+      public_id: r.publicId,
+      answers: r.answers,
+      type_code: r.typeCode,
+      axis_scores: r.axisScores,
+      question_version: r.questionVersion,
+      utm_source: r.utmSource,
+    });
+    if (error) throw new Error(`결과 저장 실패: ${error.message}`);
+  },
+  async getResult(publicId) {
+    const { data, error } = await supabaseAdmin()
+      .from('responses')
+      .select('id, public_id, answers, type_code, axis_scores, question_version, utm_source, lead_id, created_at')
+      .eq('public_id', publicId)
+      .maybeSingle<ResponseRow>();
+    if (error) throw new Error(`결과 조회 실패: ${error.message}`);
+    if (!data) return null;
+    return {
+      id: data.id,
+      publicId: data.public_id,
+      answers: data.answers,
+      typeCode: data.type_code,
+      axisScores: data.axis_scores,
+      questionVersion: data.question_version,
+      utmSource: data.utm_source,
+      reportUnlocked: data.lead_id !== null,
+      createdAt: data.created_at,
+    };
+  },
+  async upsertLeadAndLink(input) {
+    const { data, error } = await supabaseAdmin()
+      .rpc('upsert_lead_and_link', {
+        p_public_id: input.publicId,
+        p_name: input.name,
+        p_email: input.email,
+        p_consent_marketing: input.consentMarketing,
+        p_consent_version: input.consentVersion,
+        p_utm_source: input.utmSource,
+      })
+      .maybeSingle<{ lead_id: string; response_id: string; type_code: string }>();
+    if (error) {
+      if (error.code === 'P0002') return null;
+      throw new Error(`리드 저장 실패: ${error.message}`);
+    }
+    if (!data) return null;
+    return { leadId: data.lead_id, responseId: data.response_id, typeCode: data.type_code };
+  },
+  async logEmail(log) {
+    const { error } = await supabaseAdmin().from('email_logs').insert({
+      lead_id: log.leadId,
+      response_id: log.responseId,
+      kind: log.kind,
+      attempt: log.attempt,
+      status: log.status,
+      provider_message_id: log.providerMessageId,
+      error: log.error?.slice(0, 1000) ?? null,
+    });
+    if (error) console.error('email_logs 기록 실패', error.message);
+  },
+  async unsubscribe(leadId) {
+    const { data, error } = await supabaseAdmin().rpc('unsubscribe_lead', { p_lead_id: leadId });
+    if (error) throw new Error(`수신거부 처리 실패: ${error.message}`);
+    return data === true;
+  },
+};
+
 export function getStore(): ResultStore {
+  if (isSupabaseEnabled()) return supabaseStore;
   if (process.env.NODE_ENV === 'production' && process.env.MONEYCODE_STORE !== 'memory') {
-    throw new Error('운영 환경에는 DB 저장소 설정이 필요합니다(6-3)');
+    throw new Error('운영 환경에는 Supabase 설정이 필요합니다');
   }
   return memoryStore;
 }

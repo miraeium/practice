@@ -37,7 +37,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
   return (
     <main className={wantsFull && view.reportUnlocked ? 'mx-auto w-full max-w-report px-5 pb-16' : 'page'}>
       {wantsFull && view.reportUnlocked ? (
-        <ReportFull view={view} sent={query.sent === '1'} />
+        <ReportFull view={view} sent={query.sent === '1'} mailFailed={query.mail === 'failed'} />
       ) : (
         <ResultSummary view={view} reveal={query.new === '1'} />
       )}
