@@ -10,7 +10,7 @@ const config = [
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
-  { ignores: ['.next/**', 'node_modules/**', 'lib/content/generated/**', 'docs/design/*.js', 'next-env.d.ts'] },
+  { ignores: ['.next/**', 'node_modules/**', 'lib/content/generated/**', 'docs/design/*.js', 'docs/manual/src/**', 'next-env.d.ts'] },
 ];
 
 export default config;
