@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { env, isPreviewMode, isSupabaseEnabled } from '@/lib/server/env';
+import { env, isPreviewMode, isSupabaseEnabled, MissingEnvError } from '@/lib/server/env';
 import { supabaseAdmin } from '@/lib/server/supabase';
 
 export const dynamic = 'force-dynamic';
@@ -11,10 +11,12 @@ type Check = 'ok' | 'missing' | 'tables_missing' | 'function_missing' | 'key_inv
  */
 export async function GET() {
   let envCheck: Check = 'ok';
+  let missingNames: string[] = [];
   try {
     env();
-  } catch {
+  } catch (e) {
     envCheck = 'missing';
+    if (e instanceof MissingEnvError) missingNames = e.names; // 변수 '이름'만, 값은 응답하지 않음
   }
   let db: Check = 'missing';
   let fn: Check = 'missing';
@@ -33,6 +35,7 @@ export async function GET() {
   }
   return NextResponse.json({
     env: envCheck,
+    ...(missingNames.length ? { missingEnv: missingNames } : {}),
     preview: envCheck === 'ok' ? isPreviewMode() : null,
     db,
     functions: fn,

@@ -25,6 +25,14 @@ export type ServerEnv = z.infer<typeof schema>;
 
 let cached: ServerEnv | null = null;
 
+/** 운영 필수값 누락 — 이름만 담는다(값은 절대 담지 않음) */
+export class MissingEnvError extends Error {
+  constructor(public readonly names: string[]) {
+    super(`운영 환경변수 누락: ${names.join(', ')}`);
+    this.name = 'MissingEnvError';
+  }
+}
+
 export function env(): ServerEnv {
   if (cached) return cached;
   const raw = schema.parse(process.env);
@@ -40,7 +48,7 @@ export function env(): ServerEnv {
     const mail = ['RESEND_API_KEY', 'MAIL_FROM'] as const;
     const required = parsed.MONEYCODE_PREVIEW === '1' ? [...base] : [...base, ...mail];
     const missing = required.filter((k) => !parsed[k]);
-    if (missing.length) throw new Error(`운영 환경변수 누락: ${missing.join(', ')}`);
+    if (missing.length) throw new MissingEnvError(missing);
   }
   cached = parsed;
   return parsed;
