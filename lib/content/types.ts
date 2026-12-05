@@ -50,7 +50,7 @@ export interface Segment {
 
 export interface ReportBlock {
   no: number; // 1~9
-  title: string; // 예: "지갑 새는 구멍"
+  title: string; // 예: "주의할 습관"
   segments: Segment[];
 }
 

@@ -52,7 +52,7 @@ function landing() {
   <p class="notice">미리보기 버전 · 응답은 저장되지 않고 이메일은 보내지 않아요</p>
   <section class="hero land"><div class="blob"></div><h1>내 돈 습관의<br>코드를 찾아보세요</h1><p>15문항, 약 100초.<br>비난 없이, 실행할 것만.</p></section>
   <button class="pri" id="start">진단 시작하기</button>
-  <ul class="vals"><li><b>32</b><span>가지 머니코드</span></li><li><b>30일</b><span>액션 체크리스트</span></li><li><b>궁합</b><span>친구와 비교</span></li></ul>
+  <ul class="vals"><li><b>32</b><span>가지 머니코드</span></li><li><b>30일</b><span>액션 체크리스트</span></li><li><b>2가지</b><span>나와 맞는 유형 안내</span></li></ul>
   <section class="card"><h2>검토용: 32유형 리포트 바로 보기</h2>
    <p class="muted">진단 없이 원하는 유형의 결과 화면을 열어요(모든 축 ‘뚜렷함’ 기준).</p>
    <select id="pick" aria-label="유형 선택">${codes}</select><button class="sec" id="open">이 유형 보기</button></section>
@@ -153,7 +153,7 @@ function result(fromPicker: boolean) {
       <p class="gv">${LABEL[s.label]} · ${s.strength}%</p></div>`;
     })
     .join('')}</section>
-  <section class="card"><h2>금융 초능력</h2>${md(power.replace(/^\d\. /, ''))}<h2>이번 달 해볼 일</h2>${md(action.replace('- [ ]', '').trim())}</section>
+  <section class="card"><h2>나의 강점</h2>${md(power.replace(/^\d\. /, ''))}<h2>이번 달 해볼 일</h2>${md(action.replace('- [ ]', '').trim())}</section>
   <button class="pri" id="full">전체 리포트 보기</button>
   <p class="muted c">실제 서비스에서는 이 단계에서 이름·이메일·동의를 받고 리포트를 메일로도 보내요.</p>
   <div class="two"><button class="sec" id="copy">결과 문구 복사</button><button class="sec" id="again">${fromPicker ? '처음으로' : '다시 진단하기'}</button></div>

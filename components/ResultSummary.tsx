@@ -50,7 +50,7 @@ export function ResultSummary({ view, reveal, preview }: { view: ResultView; rev
 
       <section className="card space-y-3 text-body-sm">
         <div>
-          <h2 className="text-h3">금융 초능력</h2>
+          <h2 className="text-h3">나의 강점</h2>
           <Markdown source={power.replace(/^\d\. /, '')} />
         </div>
         <div>

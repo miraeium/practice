@@ -36,7 +36,7 @@ export default function Home() {
         {[
           ['32', '가지 머니코드'],
           ['30일', '액션 체크리스트'],
-          ['궁합', '친구와 비교'],
+          ['2가지', '나와 맞는 유형 안내'],
         ].map(([big, small]) => (
           <li key={small} className="card px-2">
             <b className="block text-h2">{big}</b>

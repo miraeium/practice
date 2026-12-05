@@ -1,8 +1,8 @@
 """리포트 분량·금지어·구조 점검 (content/reports/_spec.md 기준)."""
 import json, re, sys, pathlib
 
-BLOCKS = ["① 헤드라인", "② 돈 성격", "③ 5축 분석", "④ 금융 초능력", "⑤ 지갑 새는 구멍",
-          "⑥ 포트폴리오 '성격'", "⑦ 30일 액션", "⑧ 금융 궁합", "⑨ 통계 한 스푼"]
+BLOCKS = ["① 헤드라인", "② 나의 돈 관리 성향", "③ 다섯 가지 성향 분석", "④ 나의 강점", "⑤ 주의할 습관",
+          "⑥ 포트폴리오 '성격'", "⑦ 30일 액션", "⑧ 잘 맞는 유형", "⑨ 통계 한 스푼"]
 BANNED = ["MBTI", "수익 보장", "무조건", "반드시 오", "낭비", "게으", "운명", "대박", "파산", "한심", "문제야"]
 
 EVID = json.loads(pathlib.Path("content/reports/_evidence.json").read_text(encoding="utf-8"))
