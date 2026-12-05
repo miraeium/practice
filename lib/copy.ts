@@ -19,7 +19,7 @@ export const OPERATOR = {
   representative: '현승민 CFP',
   phone: '010-6411-1469',
   email: 'miraeium@gmail.com',
-  address: null as string | null,
+  address: '울산광역시 남구 번영로 124번길 21, 2층 208-10호' as string | null,
 } as const;
 
 export const CONSENT_VERSION = '2026-12-04b';
