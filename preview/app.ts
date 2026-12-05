@@ -50,7 +50,7 @@ function landing() {
     .join('');
   app.innerHTML = `
   <p class="notice">미리보기 버전 · 응답은 저장되지 않고 이메일은 보내지 않아요</p>
-  <section class="hero land"><div class="blob"></div><h1>내 돈 습관의<br>코드를 찾아보세요</h1><p>15문항, 약 100초.<br>비난 없이, 실행할 것만.</p></section>
+  <section class="hero land"><div class="blob"></div><h1>나는 돈을 어떻게<br>관리하는 사람일까?</h1><p>15문항, 약 100초.<br>나의 강점과 이번 달 해볼 일을 알려드려요.</p></section>
   <button class="pri" id="start">진단 시작하기</button>
   <ul class="vals"><li><b>32</b><span>가지 머니코드</span></li><li><b>30일</b><span>액션 체크리스트</span></li><li><b>2가지</b><span>나와 맞는 유형 안내</span></li></ul>
   <section class="card"><h2>검토용: 32유형 리포트 바로 보기</h2>

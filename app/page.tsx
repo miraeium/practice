@@ -14,16 +14,16 @@ export default function Home() {
       </header>
 
       <section className="relative mt-5 overflow-hidden rounded-card bg-accent-soft px-5 py-7">
-        <div className="absolute -right-10 -top-10 size-32 rounded-full bg-accent" aria-hidden />
+        <div className="absolute -right-12 -top-12 size-28 rounded-full bg-accent" aria-hidden />
         <h1 className="relative text-h1">
-          내 돈 습관의
+          나는 돈을 어떻게
           <br />
-          코드를 찾아보세요
+          관리하는 사람일까?
         </h1>
         <p className="relative mt-2 text-body text-text-muted">
           15문항, 약 100초.
           <br />
-          비난 없이, 실행할 것만.
+          나의 강점과 이번 달 해볼 일을 알려드려요.
         </p>
       </section>
 
