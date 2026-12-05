@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${view.typeCode} ${view.nickname}`,
     description: view.catchphrase,
+    openGraph: { title: `${view.typeCode} ${view.nickname} · 머니코드`, description: `${view.catchphrase} — 15문항으로 나의 머니코드 찾기` },
     robots: { index: false, follow: false },
   };
 }

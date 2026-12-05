@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   agentRules: false,
+  // 공유 카드(OG 이미지)가 읽는 부분 글꼴을 서버 함수에 포함 (D-27)
+  outputFileTracingIncludes: {
+    '/opengraph-image': ['./assets/fonts/**'],
+    '/result/[id]/opengraph-image': ['./assets/fonts/**'],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
