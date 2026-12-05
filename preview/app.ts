@@ -22,7 +22,7 @@ let busy = false;
 
 function inl(items: Inline[]) {
   return items
-    .map((x) => (x.kind === 'bold' ? `<b>${esc(x.text)}</b>` : x.kind === 'evidence' ? `<span class="ev">${esc(x.text)}</span>` : esc(x.text)))
+    .map((x) => (x.kind === 'bold' ? `<b>${esc(x.text)}</b>` : x.kind === 'italic' ? `<i>${esc(x.text)}</i>` : x.kind === 'evidence' ? `<span class="ev">${esc(x.text)}</span>` : esc(x.text)))
     .join('');
 }
 function md(src: string, checklistKey?: string) {

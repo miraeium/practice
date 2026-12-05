@@ -1,11 +1,11 @@
 /**
  * 리포트용 최소 마크다운 파서 → 구조화된 노드. 화면(React)과 이메일이 같은 결과를 쓴다.
- * 지원: 문단, **굵게**, 순서 목록(1.), 글머리 목록(-), 체크박스(- [ ]), 표, 출처(>), 근거 문장(⟪…⟫).
+ * 지원: 문단, **굵게**, *기울임*, 순서 목록(1.), 글머리 목록(-), 체크박스(- [ ]), 표, 출처(>), 근거 문장(⟪…⟫).
  * HTML은 해석하지 않는다(문자열로만 다룸) → XSS 위험 없음.
  */
 import { EVIDENCE_CLOSE, EVIDENCE_OPEN } from './content/resolve';
 
-export type Inline = { kind: 'text' | 'bold' | 'evidence'; text: string };
+export type Inline = { kind: 'text' | 'bold' | 'italic' | 'evidence'; text: string };
 export type MdNode =
   | { type: 'p'; inlines: Inline[] }
   | { type: 'ul'; items: Inline[][] }
@@ -16,13 +16,14 @@ export type MdNode =
 
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
-  const re = new RegExp(`\\*\\*(.+?)\\*\\*|${EVIDENCE_OPEN}(.+?)${EVIDENCE_CLOSE}`, 'g');
+  const re = new RegExp(`\\*\\*(.+?)\\*\\*|${EVIDENCE_OPEN}(.+?)${EVIDENCE_CLOSE}|(?<![*\\w])\\*(?!\\s)([^*]+?)\\*(?![*\\w])`, 'g');
   let last = 0;
   for (const m of src.matchAll(re)) {
     const idx = m.index ?? 0;
     if (idx > last) out.push({ kind: 'text', text: src.slice(last, idx) });
     if (m[1] !== undefined) out.push({ kind: 'bold', text: m[1] });
     else if (m[2] !== undefined) out.push({ kind: 'evidence', text: m[2] });
+    else if (m[3] !== undefined) out.push({ kind: 'italic', text: m[3] });
     last = idx + m[0].length;
   }
   if (last < src.length) out.push({ kind: 'text', text: src.slice(last) });

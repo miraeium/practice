@@ -6,6 +6,7 @@ function Inlines({ items }: { items: Inline[] }) {
     <>
       {items.map((x, i) => {
         if (x.kind === 'bold') return <strong key={i}>{x.text}</strong>;
+        if (x.kind === 'italic') return <em key={i}>{x.text}</em>;
         if (x.kind === 'evidence')
           return (
             <span key={i} className="mr-1 border-l-[3px] border-accent-strong pl-2 text-text">

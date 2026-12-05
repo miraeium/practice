@@ -7,6 +7,7 @@ import { clientIp } from '@/lib/server/request';
 import { ContactConflictError, getStore } from '@/lib/server/store';
 import { isPreviewMode } from '@/lib/server/env';
 import { verifyTurnstile } from '@/lib/server/turnstile';
+import { buildResultView } from '@/lib/server/result-view';
 
 type FieldKey = 'name' | 'email' | 'phone' | 'ageConfirmed' | 'consentPrivacy';
 const FIELDS: readonly FieldKey[] = ['name', 'email', 'phone', 'ageConfirmed', 'consentPrivacy'];
@@ -18,6 +19,8 @@ const fail = (status: number, error: string, fieldErrors?: Partial<Record<FieldK
  * 리포트 신청: ① 검증 ② Turnstile ③ 요청 횟수 제한 ④ 리드 upsert(동의 시각) ⑤ 결과 연결 ⑥ 메일 발송
  * (docs/implementation-plan.md §3)
  */
+export const maxDuration = 30; // 재시도(최대 약 10.5초) 여유
+
 export async function POST(request: Request) {
   if (isPreviewMode()) return fail(503, '테스트 버전에서는 이메일 리포트를 아직 보내지 않아요');
   let body: unknown;
@@ -72,7 +75,7 @@ export async function POST(request: Request) {
     });
     if (!lead) return fail(404, '결과를 찾을 수 없어요. 다시 진단해 주세요');
 
-    const mail = await sendReportMail({ lead, name: input.name, email: input.email, publicId: input.publicId });
+    const mail = await sendReportMail({ lead, name: input.name, email: input.email, view: buildResultView({ ...result, reportUnlocked: true }) });
     if (!mail.ok) {
       return fail(502, '메일을 보내지 못했어요. 화면의 리포트는 지금 바로 볼 수 있고, 메일은 잠시 후 다시 신청해 주세요');
     }

@@ -48,3 +48,25 @@ describe('사용자별 리포트 조립', () => {
     }
   });
 });
+
+describe('마크다운 기울임', () => {
+  it('*제목*은 기울임으로, **굵게**와 섞여도 별표가 남지 않는다', async () => {
+    const { parseInline } = await import('@/lib/markdown');
+    const r = parseInline('출처: Tversky (1992). *Journal of Risk*, 5(4); **굵게** 2 * 3 = 6');
+    expect(r.find((x) => x.kind === 'italic')?.text).toBe('Journal of Risk');
+    expect(r.find((x) => x.kind === 'bold')?.text).toBe('굵게');
+    expect(r.map((x) => x.text).join('')).toContain('2 * 3 = 6');
+  });
+  it('모든 리포트 출처 줄에 별표가 남지 않는다', async () => {
+    const { parseMarkdown, plainText } = await import('@/lib/markdown');
+    for (const doc of Object.values(content.reports)) {
+      for (const b of doc.blocks) {
+        for (const seg of b.segments) {
+          for (const n of parseMarkdown(seg.markdown)) {
+            if (n.type === 'source' || n.type === 'p') expect(plainText(n.inlines)).not.toMatch(/\*/);
+          }
+        }
+      }
+    }
+  });
+});
