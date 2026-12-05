@@ -22,9 +22,21 @@ const CONFIG = {
 };
 
 // 서버가 채우는 칸(이 순서대로 씀) + 운영자 칸(보존)
-const DATA_HEADERS = ['신청일시', '이름', '휴대폰', '이메일', '유형', '상담 연락', '알림 문자', '광고 문자', '이메일 소식', '최근 수정', 'ID'];
+const DATA_HEADERS = [
+  '신청일시',
+  '이름',
+  '휴대폰 번호',
+  '이메일',
+  '진단 유형',
+  '1:1 재무상담 연락 동의',
+  '서비스 알림 문자 동의',
+  '광고 문자 수신 동의',
+  '이메일 광고 수신 동의',
+  '최근 수정일시',
+  '관리번호(ID)',
+];
 const MANUAL_HEADERS = ['연락상태', '메모'];
-const ID_COL = DATA_HEADERS.indexOf('ID'); // 0부터
+const ID_COL = DATA_HEADERS.indexOf('관리번호(ID)'); // 0부터
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -138,6 +150,7 @@ function syncLeads() {
       range.setValues(rows);
     }
     sheet.setFrozenRows(1);
+    writeGuide_(ss);
     status_(ss, `동기화 완료 · ${rows.length}명 · ${kst_(new Date().toISOString())}`, false);
   } catch (e) {
     status_(SpreadsheetApp.getActive(), `동기화 오류: ${e && e.message ? e.message : e}. 시트는 그대로 두었어요.`, true);
@@ -151,7 +164,7 @@ function kst_(iso) {
   return iso ? Utilities.formatDate(new Date(iso), CONFIG.TZ, 'yyyy-MM-dd HH:mm') : '';
 }
 function yn_(v) {
-  return v ? 'O' : '';
+  return v ? '동의' : '미동의';
 }
 function phone_(p) {
   if (!p) return '';
@@ -167,4 +180,29 @@ function status_(ss, message, isError) {
   sheet.getRange('A1').setValue('마지막 결과');
   sheet.getRange('B1').setValue(message).setFontColor(isError ? '#B42318' : '#1B2A4E');
   if (isError) console.error(message);
+}
+
+/** '항목 안내' 시트: 시트 칸 ↔ 개인정보 수집 항목·동의 문구 ↔ DB(Supabase) 칸 이름 대조표 */
+const GUIDE = [
+  ['시트 칸', '뜻 (수집 항목·동의 내용)', '필수/선택', 'DB 칸 이름(Supabase leads)'],
+  ['신청일시', '리포트·상담을 신청한 시각(한국 시간)', '-', 'created_at'],
+  ['이름', '신청자가 적은 이름', '필수', 'name'],
+  ['휴대폰 번호', '선택 입력. 아래 3가지 중 동의한 목적으로만 연락 가능', '선택', 'phone'],
+  ['이메일', '리포트를 받을 주소', '리포트 신청 시 필수', 'email'],
+  ['진단 유형', '진단 결과 코드(예: CDLB-G)', '-', 'type_code'],
+  ['1:1 재무상담 연락 동의', '상담 안내 전화·문자, 상담 중 보험 등 금융상품 안내·권유. 밤 9시~아침 8시 연락 금지', '선택', 'consent_consult'],
+  ['서비스 알림 문자 동의', '리포트 링크·재검사 안내 등 알림 문자(광고 아님)', '선택', 'consent_sms_notice'],
+  ['광고 문자 수신 동의', '강의·이벤트 소식 문자. 문자 앞에 (광고) 표기, 밤 9시~아침 8시 발송 금지', '선택', 'consent_sms_marketing'],
+  ['이메일 광고 수신 동의', '강의·이벤트 소식 메일. 수신거부 시 \'수신거부\'로 표시', '선택', 'consent_marketing / unsubscribed_at'],
+  ['최근 수정일시', '신청 내용·동의가 마지막으로 바뀐 시각', '-', 'updated_at'],
+  ['관리번호(ID)', '사람마다 붙는 고유 번호. 메모 보존에 쓰이니 지우지 마세요', '-', 'id'],
+  ['연락상태 · 메모', '운영자가 직접 적는 칸(DB에는 없음). 동기화해도 유지', '-', '(없음)'],
+  ['※ 공통', '개인정보 수집·이용(필수)과 만 14세 이상 확인(필수)에 모두 동의한 사람만 명단에 들어옵니다. 보유 기간: 2년 또는 동의 철회 시까지', '', 'consent_privacy · age_confirmed'],
+];
+function writeGuide_(ss) {
+  const sheet = ss.getSheetByName('항목 안내') || ss.insertSheet('항목 안내');
+  sheet.clearContents();
+  sheet.getRange(1, 1, GUIDE.length, GUIDE[0].length).setValues(GUIDE);
+  sheet.getRange(1, 1, 1, GUIDE[0].length).setFontWeight('bold').setBackground('#1B2A4E').setFontColor('#FFFFFF');
+  sheet.setFrozenRows(1);
 }
