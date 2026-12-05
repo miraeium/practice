@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>머니코드 정식 배포</title><style>
+/* VOICE: 차분한 설치 안내서 · IDEA: 체크리스트 카드 · PICTURE: 큰 복사 버튼
+   COLOUR and TYPE: 머니코드 B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0B132B);--s:light-dark(#F0F7F7,#1C2541);--ink:light-dark(#0B132B,#EEF4F6);--mu:light-dark(#3A506B,#9FB0C4);--p:light-dark(#1C2541,#5BC0BE);--op:light-dark(#fff,#0B132B);--a:light-dark(#23716F,#7FD3D1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
+main{max-width:480px;margin:0 auto;padding:20px 18px 48px}h1{font-size:26px;line-height:1.25;margin:4px 0 6px}
+.mu{color:var(--mu);font-size:14px}ol{padding-left:20px}li{margin:8px 0}b{font-weight:700}
+.card{background:var(--s);border-radius:18px;padding:16px;margin:14px 0}
+button{width:100%;height:56px;border:0;border-radius:14px;background:var(--p);color:var(--op);font:700 18px/1 inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+.ok{color:var(--a);font-weight:700;text-align:center;min-height:24px;margin:8px 0 0}
+.rec{border-top:1px solid color-mix(in srgb,var(--mu) 30%,transparent);padding:10px 0}.rec:first-of-type{border-top:0}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:14px}.kv code{font:13px/1.4 ui-monospace,monospace;word-break:break-all}
+.cp{width:auto;height:34px;padding:0 10px;font-size:13px;border-radius:10px}.step{display:inline-block;background:var(--p);color:var(--op);border-radius:999px;padding:0 10px;font-size:13px;margin-right:6px}
+.warn{color:#B42318}</style></head><body><main>
+<p class="mu">머니코드 · 정식 배포 (가비아 DNS)</p>
+<h1>moneycode.miraeium.com 연결</h1>
+<p class="ok" id="msg" aria-live="polite"></p>
+<p class="mu">가비아에서 레코드를 넣을 때 <b>호스트</b>에는 <b>.miraeium.com 앞부분만</b> 넣어요. 예: moneycode.miraeium.com → <b>moneycode</b></p>
+
+<div class="card"><b><span class="step">1</span>Vercel에 주소 추가</b><ol>
+<li>Vercel → moneycode → <b>Settings → Domains</b> → <b>Add Domain</b></li>
+<li><b>moneycode.miraeium.com</b> 입력 → <b>Add</b> (www 리디렉트 묻는 창이 나오면 추가하지 않음)</li>
+<li>화면에 나오는 <b>CNAME 값</b>을 확인해요(보통 아래 값, 다른 값이 보이면 그 값을 써요)</li></ol>
+<div class="rec"><div class="kv"><span class="mu">주소</span><code>moneycode.miraeium.com</code><button class="cp" type="button" data-c="moneycode.miraeium.com">복사</button></div></div></div>
+
+<div class="card"><b><span class="step">2</span>가비아 DNS 열기</b><ol>
+<li><a href="https://my.gabia.com">My가비아</a> 로그인 → <b>DNS 관리툴</b>(또는 서비스 관리 → 도메인 → miraeium.com <b>관리</b>)</li>
+<li>miraeium.com의 <b>DNS 설정</b> → <b>레코드 수정</b> → <b>레코드 추가</b></li>
+<li>아래 레코드를 넣고 맨 아래 <b>저장</b>(반영까지 몇 분~최대 1시간)</li></ol>
+<p class="mu warn">기존 레코드(홈페이지·메일 등)는 지우거나 바꾸지 마세요. '추가'만 해요.</p>
+<b>웹사이트 연결 (CNAME)</b>
+<div class="rec"><div class="kv"><span class="mu">타입</span><code>CNAME</code><span></span><span class="mu">호스트</span><code>moneycode</code><button class="cp" type="button" data-c="moneycode">복사</button><span class="mu">값/위치</span><code>cname.vercel-dns.com.</code><button class="cp" type="button" data-c="cname.vercel-dns.com.">복사</button></div></div>
+<p class="mu">가비아는 값 끝에 점(.)을 붙여요. 점 때문에 오류가 나면 점을 빼고 다시 저장해요.</p></div>
+
+<div class="card"><b><span class="step">3</span>Resend 가입·발신 도메인 인증</b><ol>
+<li><a href="https://resend.com/signup">resend.com</a> 가입(GitHub 또는 Google, 무료)</li>
+<li><b>Domains → Add Domain</b> → 아래 도메인 입력, Region은 <b>Tokyo (ap-northeast-1)</b> → Add</li>
+<li>Resend가 보여주는 레코드 3개(MX 1, TXT 2)를 가비아에 <b>추가</b>: 호스트는 Resend의 Name에서 <b>.miraeium.com 앞부분만</b> (예: send.moneycode, resend._domainkey.moneycode). MX는 우선순위 10</li>
+<li>아래 DMARC 레코드도 함께 추가 → 가비아 저장 → Resend에서 <b>Verify DNS Records</b></li>
+<li>Verified가 되면 <b>API Keys → Create API Key</b>(권한: Sending access, 도메인: moneycode.miraeium.com) → 키 복사(<b>채팅에 보내지 마세요</b>)</li></ol>
+<div class="rec"><div class="kv"><span class="mu">발신 도메인</span><code>moneycode.miraeium.com</code><button class="cp" type="button" data-c="moneycode.miraeium.com">복사</button></div></div>
+<b>DMARC (TXT)</b>
+<div class="rec"><div class="kv"><span class="mu">타입</span><code>TXT</code><span></span><span class="mu">호스트</span><code>_dmarc.moneycode</code><button class="cp" type="button" data-c="_dmarc.moneycode">복사</button><span class="mu">값</span><code>v=DMARC1; p=none; rua=mailto:miraeium@gmail.com</code><button class="cp" type="button" data-c="v=DMARC1; p=none; rua=mailto:miraeium@gmail.com">복사</button></div></div></div>
+
+<div class="card"><b><span class="step">4</span>Turnstile에 새 주소 추가</b><ol>
+<li>Cloudflare → Turnstile → moneycode 위젯 → <b>Settings</b></li>
+<li>Hostname에 아래 주소 추가 → Save (기존 vercel.app 주소는 그대로 둬도 돼요)</li></ol>
+<div class="rec"><div class="kv"><span class="mu">Hostname</span><code>moneycode.miraeium.com</code><button class="cp" type="button" data-c="moneycode.miraeium.com">복사</button></div></div></div>
+
+<div class="card"><b><span class="step">5</span>Vercel 환경변수 정리 → Redeploy</b>
+<p class="mu">Vercel → moneycode → Settings → Environment Variables</p>
+<b>추가</b>
+<div class="rec"><div class="kv"><span class="mu">이름</span><code>RESEND_API_KEY</code><button class="cp" type="button" data-c="RESEND_API_KEY">복사</button><span class="mu">값</span><code>3단계에서 복사한 Resend 키 (Sensitive, Production·Preview)</code><span></span></div></div>
+<div class="rec"><div class="kv"><span class="mu">이름</span><code>MAIL_FROM</code><button class="cp" type="button" data-c="MAIL_FROM">복사</button><span class="mu">값</span><code>머니코드 &lt;report@moneycode.miraeium.com&gt;</code><button class="cp" type="button" data-c="머니코드 &lt;report@moneycode.miraeium.com&gt;">복사</button></div></div>
+<b>수정</b>
+<div class="rec"><div class="kv"><span class="mu">이름</span><code>NEXT_PUBLIC_SITE_URL</code><button class="cp" type="button" data-c="NEXT_PUBLIC_SITE_URL">복사</button><span class="mu">새 값</span><code>https://moneycode.miraeium.com</code><button class="cp" type="button" data-c="https://moneycode.miraeium.com">복사</button></div></div>
+<b>삭제 (테스트 모드 해제)</b>
+<div class="rec"><div class="kv"><span class="mu">이름</span><code>MONEYCODE_PREVIEW</code><span></span></div></div>
+<p class="mu">끝나면 Deployments → 맨 위 ⋯ → <b>Redeploy</b></p></div>
+
+<div class="card"><b>확인</b><p class="mu">https://moneycode.miraeium.com/api/health 를 열었을 때 env·db·functions가 ok, preview가 false면 정식 모드예요. 그다음 Claude에게 알려 주시면 메일 발송까지 끝까지 점검해요.</p></div>
+</main><script>{const msg=document.getElementById('msg');
+document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.c);msg.textContent='복사했어요: '+b.dataset.c;}catch(e){msg.textContent='자동 복사가 막혀 있어요. 길게 눌러 직접 복사해 주세요';}window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>msg.textContent='',3000);}));}</script>
+</body></html>
