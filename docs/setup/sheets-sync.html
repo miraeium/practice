@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>머니코드 Google 시트 동기화 설정</title><style>
+/* VOICE: 차분한 설치 안내서 · IDEA: 체크리스트 카드 · PICTURE: 큰 복사 버튼
+   COLOUR and TYPE: 머니코드 B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0B132B);--s:light-dark(#F0F7F7,#1C2541);--ink:light-dark(#0B132B,#EEF4F6);--mu:light-dark(#3A506B,#9FB0C4);--p:light-dark(#1C2541,#5BC0BE);--op:light-dark(#fff,#0B132B);--a:light-dark(#23716F,#7FD3D1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
+main{max-width:480px;margin:0 auto;padding:20px 18px 48px}h1{font-size:26px;line-height:1.25;margin:4px 0 6px}
+.mu{color:var(--mu);font-size:14px}ol{padding-left:20px}li{margin:8px 0}b{font-weight:700}
+.card{background:var(--s);border-radius:18px;padding:16px;margin:14px 0}
+button{width:100%;height:56px;border:0;border-radius:14px;background:var(--p);color:var(--op);font:700 18px/1 inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+.ok{color:var(--a);font-weight:700;text-align:center;min-height:24px;margin:8px 0 0}
+.row{border-top:1px solid color-mix(in srgb,var(--mu) 30%,transparent);padding:12px 0}.row:first-of-type{border-top:0}.k{font:700 14px/1.4 ui-monospace,monospace;word-break:break-all}.v{font:13px/1.4 ui-monospace,monospace;word-break:break-all;color:var(--mu);margin:4px 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sm{height:42px;font-size:14px}.warn{color:#B42318}.tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 6px;margin-left:6px;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a)}</style></head><body><main>
+<p class="mu">머니코드 · 운영 도구</p>
+<h1>신청자 명단<br>Google 시트 자동 동기화</h1>
+<p class="mu">15분마다 신청자(이름·휴대폰·이메일·유형·동의 내역)가 시트에 자동으로 들어와요. 동의를 철회한 사람은 다음 동기화 때 시트에서도 빠집니다.</p>
+<p class="ok" id="msg" aria-live="polite"></p>
+
+<div class="card"><b>1. 토큰 만들기</b><span class="tag">이 페이지에서</span>
+<p class="mu">시트가 머니코드 서버에 들어갈 때 쓰는 전용 열쇠예요. 명단 읽기만 할 수 있고, Supabase 비밀키는 Google로 가지 않아요. 아래 버튼을 누르면 이 기기 안에서만 무작위로 만들어져요(어디에도 전송·저장되지 않음).</p>
+<button id="gen">토큰 새로 만들기</button>
+<div class="v" id="tok" style="margin-top:10px;font-size:14px;color:var(--ink)"></div>
+<button id="copyTok" class="sm" style="display:none">토큰 복사</button>
+<p class="mu warn">이 토큰은 2번(Vercel)과 4번(시트) 두 곳에만 붙여넣고, 메신저·메일로 보내지 마세요. 페이지를 닫으면 다시 볼 수 없으니 두 곳에 넣을 때까지 열어 두세요.</p></div>
+
+<div class="card"><b>2. Vercel에 토큰 넣기</b><ol>
+<li>Vercel → <b>moneycode</b> 프로젝트 → <b>Settings</b> → <b>Environment Variables</b></li>
+<li>Key: <b class="k">SHEETS_EXPORT_TOKEN</b> · Value: 1번 토큰 붙여넣기</li>
+<li>Environments: <b>Production</b> (Preview·Development는 꺼도 됨) · <b>Sensitive</b> 켜기 → <b>Save</b></li>
+<li><b>Deployments</b> → 맨 위 배포 <b>⋯</b> → <b>Redeploy</b></li>
+<li>확인: <a href="https://moneycode.miraeium.com/api/health">moneycode.miraeium.com/api/health</a> 에 <b>"sheetsExport":true</b> 가 보이면 성공</li></ol></div>
+
+<div class="card"><b>3. 시트 만들고 스크립트 붙여넣기</b><ol>
+<li><a href="https://sheets.new">sheets.new</a> 로 새 스프레드시트 → 이름: <b>머니코드 신청자 (비공개)</b></li>
+<li>메뉴 <b>확장 프로그램</b> → <b>Apps Script</b></li>
+<li>왼쪽 <b>Code.gs</b>(코드.gs)의 내용을 모두 지우고, 아래 <b>코드 복사</b> 후 붙여넣기 → 💾 저장</li>
+<li>스프레드시트 탭으로 돌아와 <b>새로고침(F5)</b> → 상단 메뉴에 <b>머니코드</b>가 생겨요</li></ol>
+<button id="copyCode">코드 복사</button>
+<textarea id="code" readonly aria-label="Apps Script 코드">/**
+ * 머니코드 신청자 → Google 시트 자동 동기화 (D-26)
+ *
+ * 동작
+ *  - 머니코드 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 &#x27;신청자&#x27; 시트를 통째로 다시 씁니다.
+ *  - 철회·삭제된 사람은 다음 동기화 때 시트에서도 사라집니다(DB와 같은 상태 유지).
+ *  - 오른쪽 &#x27;연락상태&#x27;·&#x27;메모&#x27; 칸은 운영자가 직접 적는 칸으로, ID 기준으로 보존됩니다.
+ *    (그 사람이 동의를 철회해 명단에서 빠지면 메모도 함께 지워집니다.)
+ *  - 서버 응답이 실패하면 시트를 지우지 않고 그대로 둡니다.
+ *
+ * 보안
+ *  - 토큰은 코드에 적지 않고 &#x27;스크립트 속성&#x27;에만 저장합니다(메뉴 &gt; 머니코드 &gt; 토큰 설정).
+ *  - Supabase 비밀키는 이 스크립트에 넣지 않습니다.
+ *  - 이 스프레드시트는 개인정보가 담기므로 다른 사람과 공유하지 마세요.
+ */
+
+const CONFIG = {
+  DEFAULT_URL: &#x27;https://moneycode.miraeium.com/api/export/leads&#x27;,
+  SHEET: &#x27;신청자&#x27;,
+  INTERVAL_MINUTES: 15, // 1, 5, 10, 15, 30 중 하나
+  TZ: &#x27;Asia/Seoul&#x27;,
+};
+
+// 서버가 채우는 칸(이 순서대로 씀) + 운영자 칸(보존)
+const DATA_HEADERS = [&#x27;신청일시&#x27;, &#x27;이름&#x27;, &#x27;휴대폰&#x27;, &#x27;이메일&#x27;, &#x27;유형&#x27;, &#x27;상담 연락&#x27;, &#x27;알림 문자&#x27;, &#x27;광고 문자&#x27;, &#x27;이메일 소식&#x27;, &#x27;최근 수정&#x27;, &#x27;ID&#x27;];
+const MANUAL_HEADERS = [&#x27;연락상태&#x27;, &#x27;메모&#x27;];
+const ID_COL = DATA_HEADERS.indexOf(&#x27;ID&#x27;); // 0부터
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu(&#x27;머니코드&#x27;)
+    .addItem(&#x27;지금 동기화&#x27;, &#x27;syncLeads&#x27;)
+    .addSeparator()
+    .addItem(`자동 동기화 켜기 (${CONFIG.INTERVAL_MINUTES}분마다)`, &#x27;enableAutoSync&#x27;)
+    .addItem(&#x27;자동 동기화 끄기&#x27;, &#x27;disableAutoSync&#x27;)
+    .addSeparator()
+    .addItem(&#x27;토큰 설정&#x27;, &#x27;setToken&#x27;)
+    .addItem(&#x27;주소 설정(기본값이면 건너뛰기)&#x27;, &#x27;setUrl&#x27;)
+    .addToUi();
+}
+
+function setToken() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt(&#x27;머니코드 토큰 설정&#x27;, &#x27;Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.&#x27;, ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const token = r.getResponseText().trim();
+  if (token.length &lt; 32) return ui.alert(&#x27;토큰은 32자 이상이어야 해요. 다시 확인해 주세요.&#x27;);
+  PropertiesService.getScriptProperties().setProperty(&#x27;MONEYCODE_EXPORT_TOKEN&#x27;, token);
+  ui.alert(&#x27;저장했어요. 메뉴 &gt; 머니코드 &gt; 지금 동기화 를 눌러 확인해 보세요.&#x27;);
+}
+
+function setUrl() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt(&#x27;내보내기 주소&#x27;, `비워 두면 기본값을 씁니다:\n${CONFIG.DEFAULT_URL}`, ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const url = r.getResponseText().trim();
+  const props = PropertiesService.getScriptProperties();
+  if (url) props.setProperty(&#x27;MONEYCODE_EXPORT_URL&#x27;, url);
+  else props.deleteProperty(&#x27;MONEYCODE_EXPORT_URL&#x27;);
+  ui.alert(&#x27;저장했어요.&#x27;);
+}
+
+function enableAutoSync() {
+  disableAutoSync(true);
+  ScriptApp.newTrigger(&#x27;syncLeads&#x27;).timeBased().everyMinutes(CONFIG.INTERVAL_MINUTES).create();
+  syncLeads();
+  SpreadsheetApp.getUi().alert(`${CONFIG.INTERVAL_MINUTES}분마다 자동으로 동기화해요.`);
+}
+
+function disableAutoSync(silent) {
+  ScriptApp.getProjectTriggers()
+    .filter((t) =&gt; t.getHandlerFunction() === &#x27;syncLeads&#x27;)
+    .forEach((t) =&gt; ScriptApp.deleteTrigger(t));
+  if (silent !== true) SpreadsheetApp.getUi().alert(&#x27;자동 동기화를 껐어요.&#x27;);
+}
+
+function syncLeads() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const token = props.getProperty(&#x27;MONEYCODE_EXPORT_TOKEN&#x27;);
+    const url = props.getProperty(&#x27;MONEYCODE_EXPORT_URL&#x27;) || CONFIG.DEFAULT_URL;
+    const ss = SpreadsheetApp.getActive();
+    if (!token) return status_(ss, &#x27;토큰이 없어요: 메뉴 &gt; 머니코드 &gt; 토큰 설정&#x27;, true);
+
+    const res = UrlFetchApp.fetch(url, {
+      method: &#x27;get&#x27;,
+      headers: { Authorization: `Bearer ${token}` },
+      muteHttpExceptions: true,
+      followRedirects: false,
+    });
+    const code = res.getResponseCode();
+    if (code !== 200) {
+      const why = code === 401 ? &#x27;토큰이 맞지 않아요&#x27; : code === 404 ? &#x27;서버에 토큰이 설정되지 않았어요(Vercel 확인)&#x27; : `서버 응답 ${code}`;
+      return status_(ss, `동기화 실패: ${why}. 시트는 그대로 두었어요.`, true);
+    }
+    const body = JSON.parse(res.getContentText());
+    if (!body || !Array.isArray(body.rows)) return status_(ss, &#x27;동기화 실패: 응답 형식이 달라요. 시트는 그대로 두었어요.&#x27;, true);
+
+    const sheet = ss.getSheetByName(CONFIG.SHEET) || ss.insertSheet(CONFIG.SHEET, 0);
+    const width = DATA_HEADERS.length + MANUAL_HEADERS.length;
+
+    // 운영자 칸(연락상태·메모) 보존: ID → [값들]
+    const manual = {};
+    const last = sheet.getLastRow();
+    if (last &gt; 1) {
+      const old = sheet.getRange(2, 1, last - 1, width).getValues();
+      old.forEach((r) =&gt; {
+        const id = r[ID_COL];
+        if (id) manual[id] = r.slice(DATA_HEADERS.length);
+      });
+    }
+
+    const rows = body.rows.map((r) =&gt;
+      [
+        kst_(r.createdAt),
+        r.name,
+        phone_(r.phone),
+        r.email || &#x27;&#x27;,
+        r.typeCode,
+        yn_(r.consentConsult),
+        yn_(r.consentSmsNotice),
+        yn_(r.consentSmsMarketing),
+        r.emailUnsubscribedAt ? &#x27;수신거부&#x27; : yn_(r.consentMarketing),
+        kst_(r.updatedAt),
+        r.id,
+      ]
+        .map(text_)
+        .concat(manual[r.id] || MANUAL_HEADERS.map(() =&gt; &#x27;&#x27;)),
+    );
+
+    sheet.clearContents();
+    sheet.getRange(1, 1, 1, width).setValues([DATA_HEADERS.concat(MANUAL_HEADERS)]).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#1B2A4E&#x27;).setFontColor(&#x27;#FFFFFF&#x27;);
+    if (rows.length) {
+      const range = sheet.getRange(2, 1, rows.length, width);
+      sheet.getRange(2, 1, rows.length, DATA_HEADERS.length).setNumberFormat(&#x27;@&#x27;); // 휴대폰 앞자리 0 보존, 수식 해석 방지
+      range.setValues(rows);
+    }
+    sheet.setFrozenRows(1);
+    status_(ss, `동기화 완료 · ${rows.length}명 · ${kst_(new Date().toISOString())}`, false);
+  } catch (e) {
+    status_(SpreadsheetApp.getActive(), `동기화 오류: ${e &amp;&amp; e.message ? e.message : e}. 시트는 그대로 두었어요.`, true);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ── 도우미
+function kst_(iso) {
+  return iso ? Utilities.formatDate(new Date(iso), CONFIG.TZ, &#x27;yyyy-MM-dd HH:mm&#x27;) : &#x27;&#x27;;
+}
+function yn_(v) {
+  return v ? &#x27;O&#x27; : &#x27;&#x27;;
+}
+function phone_(p) {
+  if (!p) return &#x27;&#x27;;
+  return p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
+}
+/** 이름 등 사용자가 입력한 값이 = + - @ 로 시작하면 수식으로 실행되지 않게 막는다 */
+function text_(v) {
+  const s = v == null ? &#x27;&#x27; : String(v);
+  return /^[=+\-@\t\r]/.test(s) ? `&#x27;${s}` : s;
+}
+function status_(ss, message, isError) {
+  const sheet = ss.getSheetByName(&#x27;동기화 기록&#x27;) || ss.insertSheet(&#x27;동기화 기록&#x27;);
+  sheet.getRange(&#x27;A1&#x27;).setValue(&#x27;마지막 결과&#x27;);
+  sheet.getRange(&#x27;B1&#x27;).setValue(message).setFontColor(isError ? &#x27;#B42318&#x27; : &#x27;#1B2A4E&#x27;);
+  if (isError) console.error(message);
+}
+</textarea></div>
+
+<div class="card"><b>4. 토큰 넣고 동기화 켜기</b><ol>
+<li>메뉴 <b>머니코드</b> → <b>토큰 설정</b> → 1번 토큰 붙여넣기 → 확인</li>
+<li>처음 한 번 <b>권한 승인</b> 창이 떠요: 본인 구글 계정 선택 → <b>고급</b> → <b>(안전하지 않음)으로 이동</b> → <b>허용</b><br><span class="mu">직접 만든 스크립트라 Google 검토 전이라는 안내예요. 요청 권한은 “이 스프레드시트 편집”, “외부 주소 연결(머니코드 서버)”, “자동 실행”뿐이에요.</span></li>
+<li>메뉴 <b>머니코드</b> → <b>지금 동기화</b> → <b>신청자</b> 시트에 명단이 채워지면 성공</li>
+<li>메뉴 <b>머니코드</b> → <b>자동 동기화 켜기 (15분마다)</b></li>
+<li>결과는 <b>동기화 기록</b> 시트 B1 칸에 남아요(예: “동기화 완료 · 3명 · 2026-12-05 15:30”)</li></ol></div>
+
+<div class="card"><b>시트 사용법</b><ol>
+<li><b>상담 연락</b> 칸이 <b>O</b>인 분만 전화·문자 상담 연락 대상이에요. <b>광고 문자</b>가 O가 아니면 광고 문자를 보내면 안 돼요.</li>
+<li>오른쪽 <b>연락상태·메모</b> 칸은 자유롭게 적으세요. 동기화해도 유지돼요(그 사람이 철회하면 함께 지워짐).</li>
+<li>나머지 칸은 15분마다 덮어써지니 고치지 마세요. 정렬·필터는 <b>데이터 → 필터 보기 만들기</b>를 쓰면 안전해요.</li>
+<li>휴대폰 번호는 문자로 저장돼 앞자리 0이 사라지지 않아요.</li></ol></div>
+
+<div class="card"><b class="warn">개인정보 안전 수칙</b><ol>
+<li>이 시트는 <b>공유하지 마세요</b>(공유 버튼 → “제한됨” 유지). 직원과 함께 볼 경우 그 사람도 개인정보 취급자가 됩니다.</li>
+<li>구글 계정에 <b>2단계 인증</b>을 켜 두세요.</li>
+<li>토큰이 새었다고 의심되면: 1번에서 새 토큰 → Vercel 값 교체·Redeploy → 시트 메뉴에서 토큰 설정 다시. 옛 토큰은 즉시 무효가 돼요.</li>
+<li>동기화를 그만두려면: 메뉴 <b>자동 동기화 끄기</b> + Vercel에서 <b>SHEETS_EXPORT_TOKEN</b> 삭제·Redeploy(서버 주소 자체가 닫힘).</li>
+<li>개인정보처리방침의 처리 위탁 표에 Google LLC(신청자 명단 관리)를 추가해 두었어요.</li></ol></div>
+</main>
+<script>
+const msg=document.getElementById('msg');
+const say=t=>{msg.textContent=t;setTimeout(()=>{if(msg.textContent===t)msg.textContent=''},2500)};
+async function copy(t,label){try{await navigator.clipboard.writeText(t);say(label+' 복사했어요')}catch(e){say('복사가 막혔어요. 길게 눌러 직접 복사해 주세요')}}
+let token='';
+document.getElementById('gen').onclick=()=>{const b=new Uint8Array(36);crypto.getRandomValues(b);token=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');document.getElementById('tok').textContent=token;document.getElementById('copyTok').style.display='block';};
+document.getElementById('copyTok').onclick=()=>copy(token,'토큰');
+document.getElementById('copyCode').onclick=()=>copy(document.getElementById('code').value,'코드');
+</script></body></html>

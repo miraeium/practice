@@ -175,3 +175,35 @@ describe('환경변수 이름', () => {
     expect(env().SUPABASE_URL).toBe('https://new.supabase.co');
   });
 });
+
+describe('Google 시트 내보내기 (D-26)', () => {
+  const get = async (auth?: string) => {
+    const { GET } = await import('@/app/api/export/leads/route');
+    const { NextRequest } = await import('next/server');
+    return GET(new NextRequest('http://localhost/api/export/leads', { headers: auth ? { authorization: auth } : {} }));
+  };
+  const TOKEN = 'sheet-export-token-0123456789abcdef-XYZ';
+
+  it('토큰이 설정되지 않으면 404', async () => {
+    expect((await get(`Bearer ${TOKEN}`)).status).toBe(404);
+  });
+
+  it('토큰이 틀리거나 없으면 401, 맞으면 신청자 명단(연락처·동의) 반환', async () => {
+    vi.stubEnv('SHEETS_EXPORT_TOKEN', TOKEN);
+    resetEnvCache();
+    expect((await get()).status).toBe(401);
+    expect((await get('Bearer wrong-token')).status).toBe(401);
+    const s = await submit(json({ answers: allA, questionVersion: content.questions.version }));
+    const { publicId } = (await s.json()) as { publicId: string };
+    const sr = await sendReport(json({ ...validReport(publicId, 'sheet@example.com'), phone: '010-1234-5678', consentConsult: true }, '203.0.113.99'));
+    expect(sr.status).toBe(200);
+    const res = await get(`Bearer ${TOKEN}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const body = (await res.json()) as { rows: { email: string | null; phone: string | null; consentConsult: boolean; typeCode: string }[] };
+    const row = body.rows.find((r) => r.email === 'sheet@example.com');
+    expect(row?.phone).toBe('01012345678');
+    expect(row?.consentConsult).toBe(true);
+    expect(row?.typeCode).toMatch(/^[CR][DV][LH][BO]-[GW]$/);
+  });
+});

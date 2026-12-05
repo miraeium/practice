@@ -63,6 +63,22 @@ export class ContactConflictError extends Error {
   }
 }
 
+/** Google 시트 동기화용 신청자 행 (D-26) — 연락·동의 관리에 필요한 칸만 */
+export interface LeadExportRow {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  typeCode: string;
+  consentMarketing: boolean;
+  consentConsult: boolean;
+  consentSmsNotice: boolean;
+  consentSmsMarketing: boolean;
+  emailUnsubscribedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ResultStore {
   createResult(result: NewResult): Promise<void>;
   getResult(publicId: string): Promise<StoredResult | null>;
@@ -70,11 +86,17 @@ export interface ResultStore {
   upsertLeadAndLink(input: LeadInput): Promise<LinkedLead | null>;
   logEmail(log: EmailLog): Promise<void>;
   unsubscribe(leadId: string, channel?: 'email' | 'sms'): Promise<boolean>;
+  /** 현재 남아 있는 신청자 전체(철회·삭제된 사람은 빠진다), 최신순 */
+  listLeads(): Promise<LeadExportRow[]>;
 }
 
 // ───────────────────────────────────────────── 메모리 (로컬·테스트)
 interface MemLead {
   id: string;
+  name: string;
+  typeCode: string;
+  createdAt: string;
+  updatedAt: string;
   email: string | null;
   phone: string | null;
   consentMarketing: boolean;
@@ -110,6 +132,10 @@ export const memoryStore: ResultStore = {
     const lead: MemLead = byEmail ??
       byPhone ?? {
         id: crypto.randomUUID(),
+        name: input.name,
+        typeCode: r.typeCode,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
         email: null,
         phone: null,
         consentMarketing: false,
@@ -118,6 +144,9 @@ export const memoryStore: ResultStore = {
         consentSmsMarketing: false,
         unsubscribedAt: null,
       };
+    lead.name = input.name;
+    lead.typeCode = r.typeCode;
+    lead.updatedAt = new Date().toISOString();
     if (email) {
       lead.email = email;
       lead.consentMarketing = input.consentMarketing;
@@ -149,6 +178,24 @@ export const memoryStore: ResultStore = {
     }
     return true;
   },
+  async listLeads() {
+    return [...leads().values()]
+      .map((l) => ({
+        id: l.id,
+        name: l.name,
+        email: l.email,
+        phone: l.phone,
+        typeCode: l.typeCode,
+        consentMarketing: l.consentMarketing,
+        consentConsult: l.consentConsult,
+        consentSmsNotice: l.consentSmsNotice,
+        consentSmsMarketing: l.consentSmsMarketing,
+        emailUnsubscribedAt: l.unsubscribedAt,
+        createdAt: l.createdAt,
+        updatedAt: l.updatedAt,
+      }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
 };
 
 // ───────────────────────────────────────────── Supabase
@@ -162,6 +209,21 @@ interface ResponseRow {
   utm_source: string | null;
   lead_id: string | null;
   created_at: string;
+}
+
+interface LeadRow {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  type_code: string;
+  consent_marketing: boolean;
+  consent_consult: boolean;
+  consent_sms_notice: boolean;
+  consent_sms_marketing: boolean;
+  unsubscribed_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export const supabaseStore: ResultStore = {
@@ -235,6 +297,39 @@ export const supabaseStore: ResultStore = {
     const { data, error } = await supabaseAdmin().rpc('unsubscribe_lead', { p_lead_id: leadId, p_channel: channel });
     if (error) throw new Error(`수신거부 처리 실패: ${error.message}`);
     return data === true;
+  },
+  async listLeads() {
+    const cols =
+      'id, name, email, phone, type_code, consent_marketing, consent_consult, consent_sms_notice, consent_sms_marketing, unsubscribed_at, created_at, updated_at';
+    const out: LeadExportRow[] = [];
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabaseAdmin()
+        .from('leads')
+        .select(cols)
+        .order('created_at', { ascending: false })
+        .range(from, from + PAGE - 1)
+        .returns<LeadRow[]>();
+      if (error) throw new Error(`신청자 조회 실패: ${error.message}`);
+      for (const r of data ?? []) {
+        out.push({
+          id: r.id,
+          name: r.name,
+          email: r.email,
+          phone: r.phone,
+          typeCode: r.type_code,
+          consentMarketing: r.consent_marketing,
+          consentConsult: r.consent_consult,
+          consentSmsNotice: r.consent_sms_notice,
+          consentSmsMarketing: r.consent_sms_marketing,
+          emailUnsubscribedAt: r.unsubscribed_at,
+          createdAt: r.created_at,
+          updatedAt: r.updated_at,
+        });
+      }
+      if (!data || data.length < PAGE) break;
+    }
+    return out;
   },
 };
 

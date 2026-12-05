@@ -19,6 +19,8 @@ const schema = z.object({
   MONEYCODE_STORE: z.enum(['memory', 'supabase']).optional(),
   /** '1' = 테스트 링크 모드: 이메일·Turnstile 없이 운영. 리포트 전문을 이메일 없이 공개 */
   MONEYCODE_PREVIEW: z.enum(['1', '0']).optional(),
+  /** Google 시트 자동 동기화 전용 읽기 토큰(D-26). 없으면 내보내기 주소는 404 */
+  SHEETS_EXPORT_TOKEN: z.string().min(32).optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

@@ -39,5 +39,7 @@ export async function GET() {
     preview: envCheck === 'ok' ? isPreviewMode() : null,
     db,
     functions: fn,
+    // Google 시트 동기화 토큰 설정 여부만(값은 응답하지 않음)
+    sheetsExport: envCheck === 'ok' ? Boolean(env().SHEETS_EXPORT_TOKEN) : null,
   });
 }

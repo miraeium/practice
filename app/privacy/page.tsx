@@ -47,6 +47,7 @@ export default function PrivacyPage() {
                 ['Resend, Inc.', '이메일 발송', '미국 · 이름, 이메일'],
                 ['Vercel Inc.', '웹 서비스 호스팅', '미국 법인(서울 리전 처리) · 요청 정보'],
                 ['Cloudflare, Inc.', '자동 입력 방지(Turnstile)', '미국 · 브라우저 정보'],
+                ['Google LLC', '신청자 명단 관리(운영자 전용 스프레드시트)', '미국 등 · 이름, 이메일, 휴대폰 번호, 진단 유형, 동의 내역'],
               ].map(([who, what, where]) => (
                 <tr key={who}>
                   <td className="border-b border-border py-2 font-bold">{who}</td>

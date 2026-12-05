@@ -1,0 +1,170 @@
+/**
+ * 머니코드 신청자 → Google 시트 자동 동기화 (D-26)
+ *
+ * 동작
+ *  - 머니코드 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 '신청자' 시트를 통째로 다시 씁니다.
+ *  - 철회·삭제된 사람은 다음 동기화 때 시트에서도 사라집니다(DB와 같은 상태 유지).
+ *  - 오른쪽 '연락상태'·'메모' 칸은 운영자가 직접 적는 칸으로, ID 기준으로 보존됩니다.
+ *    (그 사람이 동의를 철회해 명단에서 빠지면 메모도 함께 지워집니다.)
+ *  - 서버 응답이 실패하면 시트를 지우지 않고 그대로 둡니다.
+ *
+ * 보안
+ *  - 토큰은 코드에 적지 않고 '스크립트 속성'에만 저장합니다(메뉴 > 머니코드 > 토큰 설정).
+ *  - Supabase 비밀키는 이 스크립트에 넣지 않습니다.
+ *  - 이 스프레드시트는 개인정보가 담기므로 다른 사람과 공유하지 마세요.
+ */
+
+const CONFIG = {
+  DEFAULT_URL: 'https://moneycode.miraeium.com/api/export/leads',
+  SHEET: '신청자',
+  INTERVAL_MINUTES: 15, // 1, 5, 10, 15, 30 중 하나
+  TZ: 'Asia/Seoul',
+};
+
+// 서버가 채우는 칸(이 순서대로 씀) + 운영자 칸(보존)
+const DATA_HEADERS = ['신청일시', '이름', '휴대폰', '이메일', '유형', '상담 연락', '알림 문자', '광고 문자', '이메일 소식', '최근 수정', 'ID'];
+const MANUAL_HEADERS = ['연락상태', '메모'];
+const ID_COL = DATA_HEADERS.indexOf('ID'); // 0부터
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('머니코드')
+    .addItem('지금 동기화', 'syncLeads')
+    .addSeparator()
+    .addItem(`자동 동기화 켜기 (${CONFIG.INTERVAL_MINUTES}분마다)`, 'enableAutoSync')
+    .addItem('자동 동기화 끄기', 'disableAutoSync')
+    .addSeparator()
+    .addItem('토큰 설정', 'setToken')
+    .addItem('주소 설정(기본값이면 건너뛰기)', 'setUrl')
+    .addToUi();
+}
+
+function setToken() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('머니코드 토큰 설정', 'Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const token = r.getResponseText().trim();
+  if (token.length < 32) return ui.alert('토큰은 32자 이상이어야 해요. 다시 확인해 주세요.');
+  PropertiesService.getScriptProperties().setProperty('MONEYCODE_EXPORT_TOKEN', token);
+  ui.alert('저장했어요. 메뉴 > 머니코드 > 지금 동기화 를 눌러 확인해 보세요.');
+}
+
+function setUrl() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('내보내기 주소', `비워 두면 기본값을 씁니다:\n${CONFIG.DEFAULT_URL}`, ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const url = r.getResponseText().trim();
+  const props = PropertiesService.getScriptProperties();
+  if (url) props.setProperty('MONEYCODE_EXPORT_URL', url);
+  else props.deleteProperty('MONEYCODE_EXPORT_URL');
+  ui.alert('저장했어요.');
+}
+
+function enableAutoSync() {
+  disableAutoSync(true);
+  ScriptApp.newTrigger('syncLeads').timeBased().everyMinutes(CONFIG.INTERVAL_MINUTES).create();
+  syncLeads();
+  SpreadsheetApp.getUi().alert(`${CONFIG.INTERVAL_MINUTES}분마다 자동으로 동기화해요.`);
+}
+
+function disableAutoSync(silent) {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'syncLeads')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  if (silent !== true) SpreadsheetApp.getUi().alert('자동 동기화를 껐어요.');
+}
+
+function syncLeads() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const token = props.getProperty('MONEYCODE_EXPORT_TOKEN');
+    const url = props.getProperty('MONEYCODE_EXPORT_URL') || CONFIG.DEFAULT_URL;
+    const ss = SpreadsheetApp.getActive();
+    if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니코드 > 토큰 설정', true);
+
+    const res = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { Authorization: `Bearer ${token}` },
+      muteHttpExceptions: true,
+      followRedirects: false,
+    });
+    const code = res.getResponseCode();
+    if (code !== 200) {
+      const why = code === 401 ? '토큰이 맞지 않아요' : code === 404 ? '서버에 토큰이 설정되지 않았어요(Vercel 확인)' : `서버 응답 ${code}`;
+      return status_(ss, `동기화 실패: ${why}. 시트는 그대로 두었어요.`, true);
+    }
+    const body = JSON.parse(res.getContentText());
+    if (!body || !Array.isArray(body.rows)) return status_(ss, '동기화 실패: 응답 형식이 달라요. 시트는 그대로 두었어요.', true);
+
+    const sheet = ss.getSheetByName(CONFIG.SHEET) || ss.insertSheet(CONFIG.SHEET, 0);
+    const width = DATA_HEADERS.length + MANUAL_HEADERS.length;
+
+    // 운영자 칸(연락상태·메모) 보존: ID → [값들]
+    const manual = {};
+    const last = sheet.getLastRow();
+    if (last > 1) {
+      const old = sheet.getRange(2, 1, last - 1, width).getValues();
+      old.forEach((r) => {
+        const id = r[ID_COL];
+        if (id) manual[id] = r.slice(DATA_HEADERS.length);
+      });
+    }
+
+    const rows = body.rows.map((r) =>
+      [
+        kst_(r.createdAt),
+        r.name,
+        phone_(r.phone),
+        r.email || '',
+        r.typeCode,
+        yn_(r.consentConsult),
+        yn_(r.consentSmsNotice),
+        yn_(r.consentSmsMarketing),
+        r.emailUnsubscribedAt ? '수신거부' : yn_(r.consentMarketing),
+        kst_(r.updatedAt),
+        r.id,
+      ]
+        .map(text_)
+        .concat(manual[r.id] || MANUAL_HEADERS.map(() => '')),
+    );
+
+    sheet.clearContents();
+    sheet.getRange(1, 1, 1, width).setValues([DATA_HEADERS.concat(MANUAL_HEADERS)]).setFontWeight('bold').setBackground('#1B2A4E').setFontColor('#FFFFFF');
+    if (rows.length) {
+      const range = sheet.getRange(2, 1, rows.length, width);
+      sheet.getRange(2, 1, rows.length, DATA_HEADERS.length).setNumberFormat('@'); // 휴대폰 앞자리 0 보존, 수식 해석 방지
+      range.setValues(rows);
+    }
+    sheet.setFrozenRows(1);
+    status_(ss, `동기화 완료 · ${rows.length}명 · ${kst_(new Date().toISOString())}`, false);
+  } catch (e) {
+    status_(SpreadsheetApp.getActive(), `동기화 오류: ${e && e.message ? e.message : e}. 시트는 그대로 두었어요.`, true);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ── 도우미
+function kst_(iso) {
+  return iso ? Utilities.formatDate(new Date(iso), CONFIG.TZ, 'yyyy-MM-dd HH:mm') : '';
+}
+function yn_(v) {
+  return v ? 'O' : '';
+}
+function phone_(p) {
+  if (!p) return '';
+  return p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`;
+}
+/** 이름 등 사용자가 입력한 값이 = + - @ 로 시작하면 수식으로 실행되지 않게 막는다 */
+function text_(v) {
+  const s = v == null ? '' : String(v);
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+function status_(ss, message, isError) {
+  const sheet = ss.getSheetByName('동기화 기록') || ss.insertSheet('동기화 기록');
+  sheet.getRange('A1').setValue('마지막 결과');
+  sheet.getRange('B1').setValue(message).setFontColor(isError ? '#B42318' : '#1B2A4E');
+  if (isError) console.error(message);
+}

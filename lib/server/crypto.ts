@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { hmacSecret } from './env';
 
 /** IP·이메일 등 식별자를 원문 대신 저장하기 위한 HMAC-SHA256(64자 hex) */
@@ -22,4 +22,11 @@ export function verifyToken(purpose: string, token: string): string | null {
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   return Buffer.from(body, 'base64url').toString();
+}
+
+/** 고정 길이 해시로 비교해 길이·내용 모두 시간차로 새지 않게 한다 */
+export function safeEqual(given: string, expected: string): boolean {
+  const a = createHash('sha256').update(given).digest();
+  const b = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(a, b);
 }
