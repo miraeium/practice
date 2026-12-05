@@ -255,3 +255,6 @@ grant execute on function public.upsert_lead_and_link(text, text, citext, text, 
 grant execute on function public.unsubscribe_lead(uuid, text) to service_role;
 grant select, insert, update on public.leads, public.responses, public.email_logs to service_role;
 grant select, insert, delete on public.rate_limit_events to service_role;
+
+-- Supabase API(PostgREST)가 새 표·함수를 바로 인식하도록 스키마 캐시 새로고침
+notify pgrst, 'reload schema';

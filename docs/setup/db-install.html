@@ -38,7 +38,7 @@ select &#x27;함수&#x27;, p.proname, &#x27;있음&#x27;
 order by 1 desc, 2;</textarea></div>
 
 <div class="card"><b>② 7줄이 다 안 나오면: 초기화 후 재설치</b>
-<p class="mu">처음 설치가 중간에 멈춘 경우예요. 아래 SQL은 머니코드 표를 지우고 처음부터 다시 만들어요. 아직 실제 사용자 데이터가 없을 때만 쓰세요. 실행 뒤 ①을 다시 확인해요.</p>
+<p class="mu">처음 설치가 중간에 멈춘 경우예요(예: 표는 있는데 함수가 없음). 붙여넣은 뒤 <b>맨 아래 줄이 notify pgrst, 'reload schema';</b> 인지 꼭 확인하고 Run 하세요. 아래 SQL은 머니코드 표를 지우고 처음부터 다시 만들어요. 아직 실제 사용자 데이터가 없을 때만 쓰세요. 실행 뒤 ①을 다시 확인해요.</p>
 <button type="button" data-t="t2">초기화+재설치 SQL 복사하기</button><p class="ok" id="m2" aria-live="polite"></p>
 <textarea id="t2" readonly style="height:150px" aria-label="초기화+재설치 SQL 복사하기">-- 머니코드 초기화 후 재설치 (데이터가 모두 지워짐: 실제 사용자가 생기기 전에만 사용)
 drop function if exists public.hit_rate_limit(text, text, int, interval);
@@ -303,6 +303,9 @@ grant execute on function public.upsert_lead_and_link(text, text, citext, text, 
 grant execute on function public.unsubscribe_lead(uuid, text) to service_role;
 grant select, insert, update on public.leads, public.responses, public.email_logs to service_role;
 grant select, insert, delete on public.rate_limit_events to service_role;
+
+-- Supabase API(PostgREST)가 새 표·함수를 바로 인식하도록 스키마 캐시 새로고침
+notify pgrst, &#x27;reload schema&#x27;;
 </textarea></div>
 
 <div class="card"><b>처음 설치용 SQL</b>
@@ -565,6 +568,9 @@ grant execute on function public.upsert_lead_and_link(text, text, citext, text, 
 grant execute on function public.unsubscribe_lead(uuid, text) to service_role;
 grant select, insert, update on public.leads, public.responses, public.email_logs to service_role;
 grant select, insert, delete on public.rate_limit_events to service_role;
+
+-- Supabase API(PostgREST)가 새 표·함수를 바로 인식하도록 스키마 캐시 새로고침
+notify pgrst, &#x27;reload schema&#x27;;
 </textarea></div>
 </main><script>{
 document.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',async()=>{
