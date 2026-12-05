@@ -59,8 +59,8 @@ export default function Home() {
         <h2 className="text-h3 text-text">이렇게 진행돼요</h2>
         <ol className="list-decimal space-y-1 pl-5">
           <li>돈과 관련된 15가지 상황에서 더 가까운 쪽을 골라요.</li>
-          <li>5가지 축으로 나의 머니코드와 성향 강도를 바로 확인해요.</li>
-          <li>원하면 9가지 분석과 30일 액션이 담긴 리포트를 이메일로 받아요.</li>
+          <li>이름과 이메일을 남기면 9가지 분석과 30일 액션이 담긴 리포트를 바로 열어 드리고 메일로도 보내 드려요.</li>
+          <li>건너뛰어도 5가지 축으로 본 나의 머니코드 요약은 바로 확인할 수 있어요.</li>
         </ol>
       </section>
 

@@ -21,7 +21,19 @@ const digits = (v: string) => v.replace(/[\s-]/g, '');
  * - report: 이메일 리포트 신청(정식). 휴대폰 번호는 선택.
  * - contact: 테스트 링크용 상담·소식 신청. 이메일 없이 이름·휴대폰 번호.
  */
-export function ReportRequest({ publicId, mode = 'report' }: { publicId: string; mode?: Mode }) {
+export function ReportRequest({
+  publicId,
+  mode = 'report',
+  inline = false,
+  skipHref,
+}: {
+  publicId: string;
+  mode?: Mode;
+  /** true: 버튼·바텀시트 없이 화면에 바로 폼을 그린다 (D-25 결과 직전 신청 화면) */
+  inline?: boolean;
+  /** inline일 때 폼 아래 '건너뛰기' 링크 */
+  skipHref?: string;
+}) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<Status>('idle');
@@ -64,24 +76,55 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
     setErrors(e);
     if (Object.keys(e).length) return;
     if (!token) {
-      setErrors({ form: '자동 입력 방지 확인을 기다리고 있어요. 잠시 후 다시 눌러 주세요' });
+      setErrors({
+        form: '자동 입력 방지 확인을 기다리고 있어요. 잠시 후 다시 눌러 주세요',
+      });
       return;
     }
     setStatus('sending');
     const phone = phoneEntered ? digits(form.phone) : '';
     const purposes = phone
-      ? { consentConsult: form.consentConsult, consentSmsNotice: form.consentSmsNotice, consentSmsMarketing: form.consentSmsMarketing }
-      : { consentConsult: false, consentSmsNotice: false, consentSmsMarketing: false };
+      ? {
+          consentConsult: form.consentConsult,
+          consentSmsNotice: form.consentSmsNotice,
+          consentSmsMarketing: form.consentSmsMarketing,
+        }
+      : {
+          consentConsult: false,
+          consentSmsNotice: false,
+          consentSmsMarketing: false,
+        };
     const payload = isReport
-      ? { publicId, name: form.name.trim(), email: form.email.trim(), phone, ageConfirmed: true, consentPrivacy: true, consentMarketing: form.consentMarketing, ...purposes, turnstileToken: token }
-      : { publicId, name: form.name.trim(), phone, ageConfirmed: true, consentPrivacy: true, ...purposes, turnstileToken: token };
+      ? {
+          publicId,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone,
+          ageConfirmed: true,
+          consentPrivacy: true,
+          consentMarketing: form.consentMarketing,
+          ...purposes,
+          turnstileToken: token,
+        }
+      : {
+          publicId,
+          name: form.name.trim(),
+          phone,
+          ageConfirmed: true,
+          consentPrivacy: true,
+          ...purposes,
+          turnstileToken: token,
+        };
     try {
       const res = await fetch(isReport ? '/api/send-report' : '/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; fieldErrors?: FieldErrors };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        fieldErrors?: FieldErrors;
+      };
       if (isReport && res.status === 502) {
         dialogRef.current?.close();
         router.push(`/result/${publicId}?report=full&mail=failed`);
@@ -89,7 +132,11 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
         return;
       }
       if (!res.ok) {
-        setErrors(data.fieldErrors ?? { form: data.error ?? '잠시 후 다시 시도해 주세요' });
+        setErrors(
+          data.fieldErrors ?? {
+            form: data.error ?? '잠시 후 다시 시도해 주세요',
+          },
+        );
         setStatus('error');
         setToken('');
         return;
@@ -179,6 +226,84 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
     </fieldset>
   );
 
+  const formEl = (
+    <form onSubmit={onSubmit} noValidate className={inline ? 'space-y-4' : 'space-y-4 p-5'}>
+      {inline ? null : (
+        <>
+          <div className="mx-auto h-1.5 w-10 rounded-full bg-border" aria-hidden />
+          <div className="flex items-start justify-between">
+            <h2 id="rr-title" className="text-h2">
+              {isReport ? (
+                <>
+                  전체 리포트를
+                  <br />
+                  보내드릴게요
+                </>
+              ) : (
+                <>
+                  상담·소식을
+                  <br />
+                  받아보시겠어요?
+                </>
+              )}
+            </h2>
+            <button type="button" onClick={() => dialogRef.current?.close()} className="size-tap text-h3" aria-label="닫기">
+              ✕
+            </button>
+          </div>
+          <p className="text-body-sm text-text-muted">
+            {isReport
+              ? '9가지 분석과 30일 액션 체크리스트를 이메일로 보내드려요.'
+              : '원하시는 분께만 1:1 재무상담 안내나 새 소식을 보내드려요. 상담에서는 보험 등 금융상품 안내가 있을 수 있어요. 신청하지 않아도 리포트는 그대로 볼 수 있어요.'}
+          </p>
+        </>
+      )}
+      {input('name', '이름', 'text', 'name')}
+      {isReport ? input('email', '이메일', 'email', 'email') : null}
+      {input(
+        'phone',
+        isReport ? (
+          <>
+            휴대폰 번호 <span className="font-normal text-text-muted">(선택)</span>
+          </>
+        ) : (
+          '휴대폰 번호'
+        ),
+        'tel',
+        'tel',
+        isReport ? '적지 않아도 리포트를 받을 수 있어요' : undefined,
+      )}
+      {!isReport || phoneEntered ? phonePurposes : null}
+      <div className="space-y-3 pt-1">
+        {check('ageConfirmed', '만 14세 이상입니다', true)}
+        {check('consentPrivacy', '개인정보 수집·이용 동의', true, CONSENT_TEXT.privacy)}
+        {isReport ? check('consentMarketing', '이메일로 강의·이벤트 소식 받기(광고)', false, CONSENT_TEXT.marketing) : null}
+      </div>
+      <Turnstile onToken={setToken} />
+      {errors.form ? (
+        <p role="alert" className="text-body-sm text-danger">
+          {errors.form}
+        </p>
+      ) : null}
+      <button type="submit" className="btn-primary" disabled={!requiredOk || status === 'sending'} aria-busy={status === 'sending'}>
+        {status === 'sending' ? '보내는 중…' : isReport ? '리포트 받기' : '신청하기'}
+      </button>
+      {!requiredOk ? <p className="text-center text-caption text-text-muted">필수 항목 2개에 동의하면 버튼이 활성화돼요</p> : null}
+      {inline && skipHref ? (
+        <Link href={skipHref} className="btn-secondary">
+          건너뛰고 결과 요약 보기
+        </Link>
+      ) : null}
+      <p className="text-center text-caption text-text-muted">
+        <Link href="/privacy" className="underline">
+          개인정보처리방침
+        </Link>
+      </p>
+    </form>
+  );
+
+  if (inline) return formEl;
+
   return (
     <>
       <button type="button" className={isReport ? 'btn-primary' : 'btn-secondary'} onClick={() => dialogRef.current?.showModal()}>
@@ -200,70 +325,7 @@ export function ReportRequest({ publicId, mode = 'report' }: { publicId: string;
             </button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="space-y-4 p-5">
-            <div className="mx-auto h-1.5 w-10 rounded-full bg-border" aria-hidden />
-            <div className="flex items-start justify-between">
-              <h2 id="rr-title" className="text-h2">
-                {isReport ? (
-                  <>
-                    전체 리포트를
-                    <br />
-                    보내드릴게요
-                  </>
-                ) : (
-                  <>
-                    상담·소식을
-                    <br />
-                    받아보시겠어요?
-                  </>
-                )}
-              </h2>
-              <button type="button" onClick={() => dialogRef.current?.close()} className="size-tap text-h3" aria-label="닫기">
-                ✕
-              </button>
-            </div>
-            <p className="text-body-sm text-text-muted">
-              {isReport
-                ? '9가지 분석과 30일 액션 체크리스트를 이메일로 보내드려요.'
-                : '원하시는 분께만 1:1 재무상담 안내나 새 소식을 보내드려요. 상담에서는 보험 등 금융상품 안내가 있을 수 있어요. 신청하지 않아도 리포트는 그대로 볼 수 있어요.'}
-            </p>
-            {input('name', '이름', 'text', 'name')}
-            {isReport ? input('email', '이메일', 'email', 'email') : null}
-            {input(
-              'phone',
-              isReport ? (
-                <>
-                  휴대폰 번호 <span className="font-normal text-text-muted">(선택)</span>
-                </>
-              ) : (
-                '휴대폰 번호'
-              ),
-              'tel',
-              'tel',
-              isReport ? '적지 않아도 리포트를 받을 수 있어요' : undefined,
-            )}
-            {!isReport || phoneEntered ? phonePurposes : null}
-            <div className="space-y-3 pt-1">
-              {check('ageConfirmed', '만 14세 이상입니다', true)}
-              {check('consentPrivacy', '개인정보 수집·이용 동의', true, CONSENT_TEXT.privacy)}
-              {isReport ? check('consentMarketing', '이메일로 강의·이벤트 소식 받기(광고)', false, CONSENT_TEXT.marketing) : null}
-            </div>
-            <Turnstile onToken={setToken} />
-            {errors.form ? (
-              <p role="alert" className="text-body-sm text-danger">
-                {errors.form}
-              </p>
-            ) : null}
-            <button type="submit" className="btn-primary" disabled={!requiredOk || status === 'sending'} aria-busy={status === 'sending'}>
-              {status === 'sending' ? '보내는 중…' : isReport ? '리포트 받기' : '신청하기'}
-            </button>
-            {!requiredOk ? <p className="text-center text-caption text-text-muted">필수 항목 2개에 동의하면 버튼이 활성화돼요</p> : null}
-            <p className="text-center text-caption text-text-muted">
-              <Link href="/privacy" className="underline">
-                개인정보처리방침
-              </Link>
-            </p>
-          </form>
+          formEl
         )}
       </dialog>
     </>
