@@ -7,7 +7,7 @@ export const DISCLAIMER_SHORT = '교육·엔터테인먼트 목적이며 투자 
 
 /** research-mbti.md §4.2 B안 (D-07: 결과 화면 보조 문구 + /about 에서만) */
 export const TRADEMARK_NOTE =
-  '머니코드는 MBTI에서 영감을 받은 4축 구조를 금융 행동에 맞게 새로 설계한 자체 진단이며, 공식 MBTI® 검사 및 관련 기관과 무관합니다.';
+  '머니ID는 MBTI에서 영감을 받은 4축 구조를 금융 행동에 맞게 새로 설계한 자체 진단이며, 공식 MBTI® 검사 및 관련 기관과 무관합니다.';
 
 /** 리포트 ⑥ 표 위·아래 고정 안내 (_spec.md §1) */
 export const PORTFOLIO_TOP = '비상자금(생활비 3~6개월)을 먼저 채운 뒤, 매달 저축액을 나누는 예시예요.';
@@ -38,4 +38,4 @@ export const CONSENT_TEXT = {
     '수집 항목: 휴대폰 번호 · 목적: 강의·이벤트·새 콘텐츠 소식 문자(광고). 문자 앞에 (광고)를 표기하고, 밤 9시~아침 8시에는 보내지 않으며, 언제든 수신을 거부할 수 있어요.',
 } as const;
 
-export const SERVICE_NAME = '머니코드';
+export const SERVICE_NAME = '머니ID';

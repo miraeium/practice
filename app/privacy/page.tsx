@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="개인정보처리방침" updated="2026-11-29">
       <p>
-        {OPERATOR.name}(이하 ‘운영자’)는 머니코드 서비스 이용자의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 안전하게
+        {OPERATOR.name}(이하 ‘운영자’)는 머니ID 서비스 이용자의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 안전하게
         처리합니다.
       </p>
       <Section title="1. 처리하는 개인정보와 목적">

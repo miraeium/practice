@@ -6,7 +6,7 @@ import { useState } from 'react';
 export function ShareButtons({ typeCode, nickname }: { typeCode: string; nickname: string }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window === 'undefined' ? '' : window.location.href.split('?')[0] ?? '';
-  const text = `내 머니코드는 ${typeCode} ${nickname}! 나는 돈을 어떻게 관리하는 사람일까? 15문항으로 알아보세요`;
+  const text = `내 머니ID는 ${typeCode} ${nickname}! 나는 돈을 어떻게 관리하는 사람일까? 15문항으로 알아보세요`;
 
   const copy = async () => {
     try {
@@ -20,7 +20,7 @@ export function ShareButtons({ typeCode, nickname }: { typeCode: string; nicknam
   const share = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: '머니코드', text, url });
+        await navigator.share({ title: '머니ID', text, url });
       } catch {
         /* 사용자가 닫음 */
       }

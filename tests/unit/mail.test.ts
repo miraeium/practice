@@ -83,7 +83,7 @@ describe('발송과 재시도', () => {
 
   it('실패하면 지수 백오프로 재시도하고 모든 시도를 기록', async () => {
     vi.stubEnv('RESEND_API_KEY', 're_test_key_value');
-    vi.stubEnv('MAIL_FROM', '머니코드 <report@moneycode.example.com>');
+    vi.stubEnv('MAIL_FROM', '머니ID <report@moneycode.example.com>');
     resetEnvCache();
     vi.useFakeTimers();
     sendMock

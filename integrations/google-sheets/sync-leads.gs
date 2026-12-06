@@ -1,15 +1,15 @@
 /**
- * 머니코드 신청자 → Google 시트 자동 동기화 (D-26)
+ * 머니ID 신청자 → Google 시트 자동 동기화 (D-26)
  *
  * 동작
- *  - 머니코드 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 '신청자' 시트를 통째로 다시 씁니다.
+ *  - 머니ID 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 '신청자' 시트를 통째로 다시 씁니다.
  *  - 철회·삭제된 사람은 다음 동기화 때 시트에서도 사라집니다(DB와 같은 상태 유지).
  *  - 오른쪽 '연락상태'·'메모' 칸은 운영자가 직접 적는 칸으로, ID 기준으로 보존됩니다.
  *    (그 사람이 동의를 철회해 명단에서 빠지면 메모도 함께 지워집니다.)
  *  - 서버 응답이 실패하면 시트를 지우지 않고 그대로 둡니다.
  *
  * 보안
- *  - 토큰은 코드에 적지 않고 '스크립트 속성'에만 저장합니다(메뉴 > 머니코드 > 토큰 설정).
+ *  - 토큰은 코드에 적지 않고 '스크립트 속성'에만 저장합니다(메뉴 > 머니ID > 토큰 설정).
  *  - Supabase 비밀키는 이 스크립트에 넣지 않습니다.
  *  - 이 스프레드시트는 개인정보가 담기므로 다른 사람과 공유하지 마세요.
  */
@@ -40,7 +40,7 @@ const ID_COL = DATA_HEADERS.indexOf('관리번호(ID)'); // 0부터
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('머니코드')
+    .createMenu('머니ID')
     .addItem('지금 동기화', 'syncLeads')
     .addSeparator()
     .addItem(`자동 동기화 켜기 (${CONFIG.INTERVAL_MINUTES}분마다)`, 'enableAutoSync')
@@ -53,12 +53,12 @@ function onOpen() {
 
 function setToken() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt('머니코드 토큰 설정', 'Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.', ui.ButtonSet.OK_CANCEL);
+  const r = ui.prompt('머니ID 토큰 설정', 'Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const token = r.getResponseText().trim();
   if (token.length < 32) return ui.alert('토큰은 32자 이상이어야 해요. 다시 확인해 주세요.');
   PropertiesService.getScriptProperties().setProperty('MONEYCODE_EXPORT_TOKEN', token);
-  ui.alert('저장했어요. 메뉴 > 머니코드 > 지금 동기화 를 눌러 확인해 보세요.');
+  ui.alert('저장했어요. 메뉴 > 머니ID > 지금 동기화 를 눌러 확인해 보세요.');
 }
 
 function setUrl() {
@@ -94,7 +94,7 @@ function syncLeads() {
     const token = props.getProperty('MONEYCODE_EXPORT_TOKEN');
     const url = props.getProperty('MONEYCODE_EXPORT_URL') || CONFIG.DEFAULT_URL;
     const ss = SpreadsheetApp.getActive();
-    if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니코드 > 토큰 설정', true);
+    if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니ID > 토큰 설정', true);
 
     const res = UrlFetchApp.fetch(url, {
       method: 'get',

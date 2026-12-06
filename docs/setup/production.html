@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>머니코드 정식 배포</title><style>
+<title>머니ID 정식 배포</title><style>
 /* VOICE: 차분한 설치 안내서 · IDEA: 체크리스트 카드 · PICTURE: 큰 복사 버튼
-   COLOUR and TYPE: 머니코드 B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
+   COLOUR and TYPE: 머니ID B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0B132B);--s:light-dark(#F0F7F7,#1C2541);--ink:light-dark(#0B132B,#EEF4F6);--mu:light-dark(#3A506B,#9FB0C4);--p:light-dark(#1C2541,#5BC0BE);--op:light-dark(#fff,#0B132B);--a:light-dark(#23716F,#7FD3D1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
@@ -16,7 +16,7 @@ textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);bord
 .kv{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:14px}.kv code{font:13px/1.4 ui-monospace,monospace;word-break:break-all}
 .cp{width:auto;height:34px;padding:0 10px;font-size:13px;border-radius:10px}.step{display:inline-block;background:var(--p);color:var(--op);border-radius:999px;padding:0 10px;font-size:13px;margin-right:6px}
 .warn{color:#B42318}</style></head><body><main>
-<p class="mu">머니코드 · 정식 배포 (가비아 DNS)</p>
+<p class="mu">머니ID · 정식 배포 (가비아 DNS)</p>
 <h1>moneycode.miraeium.com 연결</h1>
 <p class="ok" id="msg" aria-live="polite"></p>
 <p class="mu">가비아에서 레코드를 넣을 때 <b>호스트</b>에는 <b>.miraeium.com 앞부분만</b> 넣어요. 예: moneycode.miraeium.com → <b>moneycode</b></p>
@@ -55,7 +55,7 @@ textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);bord
 <p class="mu">Vercel → moneycode → Settings → Environment Variables</p>
 <b>추가</b>
 <div class="rec"><div class="kv"><span class="mu">이름</span><code>RESEND_API_KEY</code><button class="cp" type="button" data-c="RESEND_API_KEY">복사</button><span class="mu">값</span><code>3단계에서 복사한 Resend 키 (Sensitive, Production·Preview)</code><span></span></div></div>
-<div class="rec"><div class="kv"><span class="mu">이름</span><code>MAIL_FROM</code><button class="cp" type="button" data-c="MAIL_FROM">복사</button><span class="mu">값</span><code>머니코드 &lt;report@moneycode.miraeium.com&gt;</code><button class="cp" type="button" data-c="머니코드 &lt;report@moneycode.miraeium.com&gt;">복사</button></div></div>
+<div class="rec"><div class="kv"><span class="mu">이름</span><code>MAIL_FROM</code><button class="cp" type="button" data-c="MAIL_FROM">복사</button><span class="mu">값</span><code>머니ID &lt;report@moneycode.miraeium.com&gt;</code><button class="cp" type="button" data-c="머니ID &lt;report@moneycode.miraeium.com&gt;">복사</button></div></div>
 <b>수정</b>
 <div class="rec"><div class="kv"><span class="mu">이름</span><code>NEXT_PUBLIC_SITE_URL</code><button class="cp" type="button" data-c="NEXT_PUBLIC_SITE_URL">복사</button><span class="mu">새 값</span><code>https://moneycode.miraeium.com</code><button class="cp" type="button" data-c="https://moneycode.miraeium.com">복사</button></div></div>
 <b>삭제 (테스트 모드 해제)</b>

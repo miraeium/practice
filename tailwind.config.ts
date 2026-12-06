@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * 머니코드 Tailwind 설정 — 값은 app/globals.css의 CSS 변수에서 온다.
+ * 머니ID Tailwind 설정 — 값은 app/globals.css의 CSS 변수에서 온다.
  * 다크모드는 변수 교체로 처리하므로 dark: 접두사를 쓸 필요가 없다.
  * 규격 문서: docs/design/design-system.md
  */

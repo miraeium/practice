@@ -30,7 +30,7 @@ function Footer({ dark }: { dark?: boolean }) {
     <div
       style={{ display: 'flex', flexDirection: dark ? 'column' : 'row', justifyContent: 'space-between', alignItems: dark ? 'flex-start' : 'center', gap: dark ? 6 : 0, fontSize: dark ? 20 : 22, color: dark ? '#B9C7D6' : C.muted }}
     >
-      <div style={{ display: 'flex', fontWeight: 700, color: dark ? '#FFFFFF' : C.ink }}>머니코드 · {DOMAIN}</div>
+      <div style={{ display: 'flex', fontWeight: 700, color: dark ? '#FFFFFF' : C.ink }}>머니ID · {DOMAIN}</div>
       <div style={{ display: 'flex' }}>{DISCLAIMER_SHORT}</div>
     </div>
   );
@@ -49,7 +49,7 @@ export async function resultCard(view: ResultView) {
       <div style={{ width: '100%', height: '100%', display: 'flex', fontFamily: 'P', background: C.surface }}>
         <div style={{ width: 640, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: C.navy, color: '#FFFFFF', padding: '56px 56px 44px' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', fontSize: 28, fontWeight: 500, color: C.mint }}>나의 머니코드</div>
+            <div style={{ display: 'flex', fontSize: 28, fontWeight: 500, color: C.mint }}>나의 머니ID</div>
             <div style={{ display: 'flex', alignItems: 'baseline', marginTop: 8 }}>
               <div style={{ display: 'flex', fontSize: 132, fontWeight: 700, letterSpacing: 4, lineHeight: 1 }}>{base}</div>
               <div style={{ display: 'flex', fontSize: 72, fontWeight: 700, color: C.mint, marginLeft: 8 }}>-{risk}</div>
@@ -74,7 +74,7 @@ export async function resultCard(view: ResultView) {
               </div>
             </div>
           ))}
-          <div style={{ display: 'flex', fontSize: 22, color: C.mintText, fontWeight: 700, marginTop: 6 }}>15문항으로 나의 머니코드 찾기 →</div>
+          <div style={{ display: 'flex', fontSize: 22, color: C.mintText, fontWeight: 700, marginTop: 6 }}>15문항으로 나의 머니ID 찾기 →</div>
         </div>
       </div>
     ),
@@ -89,10 +89,10 @@ export async function siteCard() {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontFamily: 'P', background: C.mintSoft, padding: '64px 72px 48px' }}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: C.mintText }}>머니코드</div>
+          <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: C.mintText }}>머니ID</div>
           <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, color: C.ink, marginTop: 18, lineHeight: 1.2 }}>나는 돈을 어떻게</div>
           <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, color: C.ink, lineHeight: 1.2 }}>관리하는 사람일까?</div>
-          <div style={{ display: 'flex', fontSize: 32, fontWeight: 500, color: C.muted, marginTop: 22 }}>15문항, 약 100초 · 32가지 머니코드 · 30일 액션 체크리스트</div>
+          <div style={{ display: 'flex', fontSize: 32, fontWeight: 500, color: C.muted, marginTop: 22 }}>15문항, 약 100초 · 32가지 머니ID · 30일 액션 체크리스트</div>
         </div>
         <div style={{ display: 'flex', gap: 14 }}>
           {codes.map((c) => (

@@ -38,13 +38,13 @@ const S = {};
 
 // 0. 전체 구조도
 S['00-architecture'] = `<div style="width:1000px;background:#fff;border-radius:14px;padding:26px 28px;font-size:15px">
-<div style="font-weight:700;font-size:20px;margin-bottom:4px;color:#1B2A4E">머니코드 서비스 구조 한눈에 보기</div><div class="muted" style="margin-bottom:18px">화살표 = 정보가 흘러가는 방향 · 괄호 = 그 서비스가 맡은 일</div>
+<div style="font-weight:700;font-size:20px;margin-bottom:4px;color:#1B2A4E">머니ID 서비스 구조 한눈에 보기</div><div class="muted" style="margin-bottom:18px">화살표 = 정보가 흘러가는 방향 · 괄호 = 그 서비스가 맡은 일</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:stretch">
 ${[
   ['① 사용자 휴대폰·PC', '진단 15문항 응답<br>이름·이메일·휴대폰 입력', '#F1F5F9'],
   ['② Cloudflare Turnstile', '사람인지 확인(봇 차단)<br><b>Site Key</b> 공개 / <b>Secret Key</b> 비밀', '#FFF7ED'],
   ['③ 가비아 DNS', 'moneycode.miraeium.com 주소를<br>Vercel 서버로 연결', '#F5F3FF'],
-  ['④ Vercel (웹 서버)', '머니코드 사이트 실행<br>채점·리포트 조립·API<br>환경변수(비밀키) 보관', '#EEF2FF'],
+  ['④ Vercel (웹 서버)', '머니ID 사이트 실행<br>채점·리포트 조립·API<br>환경변수(비밀키) 보관', '#EEF2FF'],
   ['⑤ Supabase (데이터베이스)', '결과·신청자·동의·발송기록 저장<br>서울 리전 · RLS 잠금', '#ECFDF5'],
   ['⑥ Resend (메일 발송)', '리포트 메일 발송<br>report@moneycode.miraeium.com', '#FEF2F2'],
   ['⑦ GitHub (코드 보관)', '코드 저장소 miraeium/practice<br>main에 올리면 Vercel 자동 배포', '#F8FAFC'],
@@ -77,7 +77,7 @@ S['02-supabase-new'] = win('supabase.com/dashboard/new', app('⚡ supabase', ['P
 // 3. Supabase SQL Editor
 S['03-supabase-sql'] = win('supabase.com/dashboard/project/dnsmjosznkoxoqobiise/sql/new', app('moneycode', ['Table Editor', 'SQL Editor', 'Database', 'Authentication', 'Storage', 'Project Settings'], 'SQL Editor', `
 <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="btn ghost hl" data-n="2">+ New query</span><span class="btn hl" data-n="4" style="background:#3ECF8E;color:#052">Run ▶</span></div>
-<div class="code hl" data-n="3" style="height:150px">-- 머니코드 설치 SQL (안내 페이지에서 복사해 붙여넣기)
+<div class="code hl" data-n="3" style="height:150px">-- 머니ID 설치 SQL (안내 페이지에서 복사해 붙여넣기)
 create table public.leads ( ... );
 create table public.responses ( ... );
 ...
@@ -90,7 +90,7 @@ notify pgrst, 'reload schema';   ← 맨 아래 줄이 이것인지 확인</div>
 S['04-supabase-keys'] = win('supabase.com/dashboard/project/dnsmjosznkoxoqobiise/settings/api-keys', app('moneycode', ['General', 'Compute and Disk', 'Data API', 'API Keys', 'JWT Keys', 'Billing'], 'API Keys', `
 <h2>API Keys</h2><p class="sub">Project Settings → API Keys</p>
 <div class="f"><label>Project URL <span class="muted">(Data API 메뉴에도 있음)</span></label><div class="in mono hl" data-n="2">https://dnsmjosznkoxoqobiise.supabase.co</div></div>
-<div class="card"><b>Publishable key</b> <span class="muted" style="font-size:12px">— 브라우저용. 머니코드에서는 쓰지 않음</span><div class="in mono" style="margin-top:6px">sb_publishable_••••••••</div></div>
+<div class="card"><b>Publishable key</b> <span class="muted" style="font-size:12px">— 브라우저용. 머니ID에서는 쓰지 않음</span><div class="in mono" style="margin-top:6px">sb_publishable_••••••••</div></div>
 <div class="card"><b>Secret keys</b> <span class="muted" style="font-size:12px">— 서버 전용(모든 권한). 절대 공유 금지</span>
 <div class="row" style="margin-top:6px"><div class="in mono" style="flex:1">sb_secret_••••••••••••••••</div><span class="btn ghost hl" data-n="3">Reveal · Copy</span></div></div>
 <div class="note" style="right:26px;bottom:18px">③ → Vercel의 MONEYCODE_SUPABASE_SERVICE_ROLE_KEY</div>`, '--brand:#3ECF8E'));
@@ -201,8 +201,8 @@ S['15-health'] = win('https://moneycode.miraeium.com/api/health', `<div class="m
 
 // 16. 구글 시트 Apps Script 열기
 S['16-sheets-appsscript'] = win('docs.google.com/spreadsheets/d/…/edit', `<div style="padding:10px 18px;border-bottom:1px solid #E5E7EB;position:relative">
-<div style="font-size:17px">🟩 머니코드 신청자 (비공개)</div>
-<div class="row" style="gap:16px;font-size:14px;margin-top:4px"><span>파일</span><span>수정</span><span>보기</span><span>삽입</span><span>서식</span><span>데이터</span><span>도구</span><span class="hl" data-n="1" style="padding:0 4px">확장 프로그램</span><span>도움말</span><span class="hl" data-n="4" style="padding:0 4px;font-weight:700;color:#1B2A4E">머니코드</span></div>
+<div style="font-size:17px">🟩 머니ID 신청자 (비공개)</div>
+<div class="row" style="gap:16px;font-size:14px;margin-top:4px"><span>파일</span><span>수정</span><span>보기</span><span>삽입</span><span>서식</span><span>데이터</span><span>도구</span><span class="hl" data-n="1" style="padding:0 4px">확장 프로그램</span><span>도움말</span><span class="hl" data-n="4" style="padding:0 4px;font-weight:700;color:#1B2A4E">머니ID</span></div>
 <div class="menu" style="left:420px;top:62px"><div>부가기능</div><div>매크로</div><div class="hl" data-n="2" style="font-weight:700">Apps Script</div></div>
 <div class="menu" style="left:690px;top:62px;width:240px"><div class="hl" data-n="6">지금 동기화</div><div>자동 동기화 켜기 (15분마다)</div><div>자동 동기화 끄기</div><div class="hl" data-n="5">토큰 설정</div><div class="muted">주소 설정</div></div></div>
 <div style="padding:10px 18px;height:250px;background:linear-gradient(#fff 0 0) padding-box"><div class="code hl" data-n="3" style="width:380px;margin-top:20px;font-size:12px">// Apps Script 편집기 (새 탭)
@@ -216,8 +216,8 @@ S['17-sheets-auth'] = win('accounts.google.com/signin/oauth/…', `<div class="m
 <div style="font-size:22px;margin-bottom:8px">⚠ Google에서 확인하지 않은 앱</div>
 <p class="sub" style="font-size:14px">이 앱은 Google의 확인을 받지 않았습니다. 개발자를 알고 신뢰하는 경우에만 계속하세요.</p>
 <div class="row" style="justify-content:space-between;margin:18px 0"><span class="hl" data-n="1" style="color:#1A73E8;padding:2px 4px">고급</span><span class="btn" style="background:#1A73E8">안전한 페이지로 돌아가기</span></div>
-<div class="card" style="font-size:14px">직접 만든 스크립트라 나오는 안내입니다.<br><span class="hl" data-n="2" style="color:#1A73E8;text-decoration:underline;padding:2px 4px">머니코드 동기화(으)로 이동(안전하지 않음)</span></div>
-<div class="card" style="font-size:14px"><b>머니코드 동기화에서 다음을 요청합니다</b><br>· 이 스프레드시트 보기·수정 · 외부 서비스에 연결 · 사용자가 없을 때 실행<div style="text-align:right;margin-top:8px"><span class="btn hl" data-n="3" style="background:#1A73E8">허용</span></div></div></div>`);
+<div class="card" style="font-size:14px">직접 만든 스크립트라 나오는 안내입니다.<br><span class="hl" data-n="2" style="color:#1A73E8;text-decoration:underline;padding:2px 4px">머니ID 동기화(으)로 이동(안전하지 않음)</span></div>
+<div class="card" style="font-size:14px"><b>머니ID 동기화에서 다음을 요청합니다</b><br>· 이 스프레드시트 보기·수정 · 외부 서비스에 연결 · 사용자가 없을 때 실행<div style="text-align:right;margin-top:8px"><span class="btn hl" data-n="3" style="background:#1A73E8">허용</span></div></div></div>`);
 
 // 18. 결과 시트
 S['18-sheets-result'] = win('docs.google.com/spreadsheets/d/…/edit#gid=신청자', `<div style="padding:12px 16px;overflow:hidden">

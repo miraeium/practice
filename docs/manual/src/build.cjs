@@ -50,9 +50,9 @@ const SP = () => P('', { after: 40 });
 const cover = [
   P('', { after: 1400 }),
   new Paragraph({ children: [r('운영 매뉴얼 · 초보자용', { size: 22, bold: true, color: BLUE })], spacing: { after: 160 } }),
-  new Paragraph({ children: [r('머니코드 구축·운영 매뉴얼', { size: 52, bold: true, color: NAVY })], spacing: { after: 120 }, border: { bottom: { style: BorderStyle.SINGLE, size: 16, color: BLUE, space: 8 } } }),
+  new Paragraph({ children: [r('머니ID 구축·운영 매뉴얼', { size: 52, bold: true, color: NAVY })], spacing: { after: 120 }, border: { bottom: { style: BorderStyle.SINGLE, size: 16, color: BLUE, space: 8 } } }),
   new Paragraph({ children: [r('금융 성향 진단 웹앱을 처음부터 배포하고 운영하기까지', { size: 28, color: NAVY })], spacing: { after: 220 } }),
-  P('이 문서는 머니코드(moneycode.miraeium.com)를 만들며 실제로 거친 과정을 그대로 기록한 안내서입니다. 사용한 사이트 7곳(GitHub·Vercel·Supabase·Cloudflare·Resend·가비아·Google)이 각각 무엇이고 왜 썼는지, 어떤 값을 어디에 넣었는지, 그 값이 어떤 기능을 켜는지를 웹 서비스를 처음 운영하는 분 기준으로 설명합니다.', { color: '333333' }),
+  P('이 문서는 머니ID(moneycode.miraeium.com)를 만들며 실제로 거친 과정을 그대로 기록한 안내서입니다. 사용한 사이트 7곳(GitHub·Vercel·Supabase·Cloudflare·Resend·가비아·Google)이 각각 무엇이고 왜 썼는지, 어떤 값을 어디에 넣었는지, 그 값이 어떤 기능을 켜는지를 웹 서비스를 처음 운영하는 분 기준으로 설명합니다.', { color: '333333' }),
   P('', { after: 300 }),
   ...T(['항목', '내용'], [
     ['문서 번호', 'MC-MAN-2026-01 · 버전 1.0'], ['작성일', '2026년 12월 5일'], ['서비스 주소', 'https://moneycode.miraeium.com'],
@@ -71,9 +71,9 @@ const toc = [new Paragraph({ children: [r('목차', { size: 30, bold: true, colo
 // ───────────────────────── 이그제큐티브 서머리
 const summary = [
   H1('이그제큐티브 서머리'),
-  P('머니코드는 15문항 진단으로 금융 행동 성향 32유형 중 하나를 알려 주고, 이름·이메일을 남기면 리포트 전문을 화면과 메일로 주는 웹 서비스입니다. 아래는 이 매뉴얼 전체를 한 장으로 줄인 것입니다.'),
+  P('머니ID는 15문항 진단으로 금융 행동 성향 32유형 중 하나를 알려 주고, 이름·이메일을 남기면 리포트 전문을 화면과 메일로 주는 웹 서비스입니다. 아래는 이 매뉴얼 전체를 한 장으로 줄인 것입니다.'),
   H2('한눈에 보는 구조'),
-  ...FIG('00-architecture', '머니코드를 이루는 서비스와 정보 흐름'),
+  ...FIG('00-architecture', '머니ID를 이루는 서비스와 정보 흐름'),
   H2('진단 · 처방 · 액션 플랜'),
   ...T(['구분', '진단 (현재 상태)', '처방 (매뉴얼이 알려 주는 것)', '액션 플랜'], [
     ['구축', '7개 사이트 연결 완료, 정식 모드 운영 중(상태 점검 전 항목 ok)', '제3장: 같은 구성을 처음부터 다시 만드는 순서와 값', '서비스를 복제·이전할 때 제3장 순서대로'],
@@ -82,7 +82,7 @@ const summary = [
     ['장애', '구축 중 실제 오류 10건 겪고 해결', '제6장: 증상 → 원인 → 해결 표', '문제가 생기면 /api/health부터 확인'],
     ['위험', '무료 요금제 조건·개인정보 관리 책임', '제7장: 요금제 주의점·보안 체크리스트', 'Vercel 상업 이용 조건 확인, 키 Secret 전환']], [1, 2.2, 2.4, 2]),
   H2('사용한 서비스 요약'),
-  ...T(['서비스', '비유하면', '머니코드에서 맡은 일', '요금'], [
+  ...T(['서비스', '비유하면', '머니ID에서 맡은 일', '요금'], [
     ['GitHub', '설계도 보관 창고', '코드 저장, 바뀐 내역 기록', '무료'],
     ['Vercel', '가게 건물·점원', '사이트 실행, 비밀키 보관, 자동 배포', 'Hobby 무료 (상업 이용은 Pro, 7.1절)'],
     ['Supabase', '장부·금고', '진단 결과·신청자·동의 기록 저장', '무료(500MB, 7일 비활성 시 일시정지)'],
@@ -98,9 +98,9 @@ const ch1 = [
   H1('제1장 시작 전에 알아 둘 기본 개념'),
   P('웹 서비스는 여러 회사의 서비스를 레고처럼 이어 붙여 만듭니다. 각 조각이 무슨 일을 하는지 알면, 어떤 값을 어디에 넣는지가 자연스럽게 이해됩니다.'),
   H2('1.1 웹사이트가 열리는 원리'),
-  ...steps(['휴대폰 주소창에 **moneycode.miraeium.com** 을 입력합니다.', '휴대폰이 **DNS**(인터넷 전화번호부)에 “이 주소의 서버가 어디죠?”라고 묻습니다. 가비아에 등록한 기록(CNAME)이 “Vercel 서버로 가세요”라고 답합니다.', '**Vercel** 서버가 머니코드 화면을 만들어 보내 줍니다.', '진단을 마치면 Vercel이 결과를 **Supabase**(데이터베이스)에 저장하고, 신청하면 **Resend**로 메일을 보냅니다.']),
+  ...steps(['휴대폰 주소창에 **moneycode.miraeium.com** 을 입력합니다.', '휴대폰이 **DNS**(인터넷 전화번호부)에 “이 주소의 서버가 어디죠?”라고 묻습니다. 가비아에 등록한 기록(CNAME)이 “Vercel 서버로 가세요”라고 답합니다.', '**Vercel** 서버가 머니ID 화면을 만들어 보내 줍니다.', '진단을 마치면 Vercel이 결과를 **Supabase**(데이터베이스)에 저장하고, 신청하면 **Resend**로 메일을 보냅니다.']),
   H2('1.2 꼭 알아야 할 용어 10개'),
-  ...T(['용어', '쉬운 설명', '머니코드 예시'], [
+  ...T(['용어', '쉬운 설명', '머니ID 예시'], [
     ['도메인', '인터넷 주소. 1년 단위로 빌려 씀', 'miraeium.com (가비아에서 구입)'],
     ['하위 도메인', '도메인 앞에 이름을 붙여 만든 별도 주소. 추가 비용 없음', 'moneycode.miraeium.com'],
     ['DNS 레코드', '“이 주소는 어디로 가라”는 안내 한 줄', 'CNAME moneycode → cname.vercel-dns.com'],
@@ -116,25 +116,25 @@ const ch1 = [
   ...T(['구분', '뜻', '이름 규칙', '예시'], [
     ['공개값', '사용자 브라우저에 보내도 안전한 값', 'NEXT_PUBLIC_ 으로 시작', '사이트 주소, Turnstile Site Key'],
     ['비밀값', '서버만 알아야 하는 값. 새면 남이 DB를 지우거나 메일을 보낼 수 있음', 'NEXT_PUBLIC_ 을 절대 붙이지 않음', 'Supabase Secret key, Resend 키, Turnstile Secret Key, HMAC 비밀값, 시트 토큰']], [0.9, 2.4, 1.6, 2.2]),
-  ...BOX('왜 NEXT_PUBLIC_ 이 중요한가요?', ['머니코드가 쓰는 Next.js는 이름이 **NEXT_PUBLIC_** 으로 시작하는 값을 화면 코드에 넣어 사용자에게 보냅니다. 그래서 비밀값에 이 접두사를 붙이면 누구나 볼 수 있게 됩니다. Vercel이 NEXT_PUBLIC_ 변수를 저장할 때 경고를 띄우는 것도 이 때문입니다(공개값이면 무시해도 됨).'], 'key'),
+  ...BOX('왜 NEXT_PUBLIC_ 이 중요한가요?', ['머니ID가 쓰는 Next.js는 이름이 **NEXT_PUBLIC_** 으로 시작하는 값을 화면 코드에 넣어 사용자에게 보냅니다. 그래서 비밀값에 이 접두사를 붙이면 누구나 볼 수 있게 됩니다. Vercel이 NEXT_PUBLIC_ 변수를 저장할 때 경고를 띄우는 것도 이 때문입니다(공개값이면 무시해도 됨).'], 'key'),
 ];
 
 // ───────────────────────── 제2장 서비스별 특성
 const svc = (name, def, role, why, feats, price, caution) => [H2(name), P(def),
-  ...T(['항목', '내용'], [['머니코드에서 맡은 일', role], ['이 서비스를 고른 이유', why], ['사용한 기능', feats], ['요금(2026.12 기준)', price], ['주의할 점', caution]], [1.2, 4])];
+  ...T(['항목', '내용'], [['머니ID에서 맡은 일', role], ['이 서비스를 고른 이유', why], ['사용한 기능', feats], ['요금(2026.12 기준)', price], ['주의할 점', caution]], [1.2, 4])];
 const ch2 = [
   H1('제2장 사용한 서비스별 특성과 사용 이유'),
-  P('각 서비스를 “무엇인가 → 머니코드에서 맡은 일 → 고른 이유 → 실제로 쓴 기능 → 요금 → 주의할 점” 순서로 정리했습니다.'),
+  P('각 서비스를 “무엇인가 → 머니ID에서 맡은 일 → 고른 이유 → 실제로 쓴 기능 → 요금 → 주의할 점” 순서로 정리했습니다.'),
   ...svc('2.1 GitHub — 코드 보관 창고', 'GitHub는 프로그램 코드를 저장하고, 누가 언제 무엇을 바꿨는지 기록하는 서비스입니다. 문서의 “변경 내용 추적”을 코드 전체에 적용한 것과 비슷합니다.',
-    '머니코드 코드 전체를 miraeium/practice 저장소에 보관. main 브랜치가 실제 사이트의 원본',
+    '머니ID 코드 전체를 miraeium/practice 저장소에 보관. main 브랜치가 실제 사이트의 원본',
     '세계에서 가장 널리 쓰여 Vercel·Claude Code와 바로 연결됨. 변경 이력이 남아 문제가 생기면 이전 상태로 되돌릴 수 있음',
     '저장소(Repository), 브랜치(작업용 사본), 커밋(변경 기록), GitHub App 설치(Claude가 저장소에 접근하도록 허락)',
     '개인 사용 무료', '비밀값을 코드에 적어 올리면 기록에 영원히 남음 → 비밀값은 항상 Vercel 환경변수에만'),
-  ...svc('2.2 Vercel — 사이트가 돌아가는 서버', 'Vercel은 웹사이트 코드를 받아 인터넷에서 24시간 실행해 주는 호스팅 서비스입니다. 머니코드가 쓰는 Next.js를 만든 회사라 궁합이 가장 좋습니다.',
+  ...svc('2.2 Vercel — 사이트가 돌아가는 서버', 'Vercel은 웹사이트 코드를 받아 인터넷에서 24시간 실행해 주는 호스팅 서비스입니다. 머니ID가 쓰는 Next.js를 만든 회사라 궁합이 가장 좋습니다.',
     '사이트 실행, 채점·리포트 조립 등 서버 기능(API) 실행, 비밀값 보관(환경변수), GitHub에 코드가 올라오면 자동 배포',
     '서버를 직접 관리할 필요가 없고, 서울 리전(icn1)에서 실행 가능해 한국 사용자에게 빠름. GitHub 연결만으로 배포 자동화',
     'Import Git Repository(첫 배포), Environment Variables(비밀값 보관), Domains(내 주소 연결), Deployments → Redeploy(설정 반영), Sensitive 변수(저장 후 값 숨김)',
-    'Hobby 무료. 단, Hobby는 개인·비상업 용도로 제한(7.1절)', '환경변수를 바꾼 뒤에는 반드시 Redeploy해야 반영됨. Supabase 자동 연동이 만든 변수(SUPABASE_…, POSTGRES_…)는 머니코드 전용 이름(MONEYCODE_…)과 헷갈리지 않게 주의'),
+    'Hobby 무료. 단, Hobby는 개인·비상업 용도로 제한(7.1절)', '환경변수를 바꾼 뒤에는 반드시 Redeploy해야 반영됨. Supabase 자동 연동이 만든 변수(SUPABASE_…, POSTGRES_…)는 머니ID 전용 이름(MONEYCODE_…)과 헷갈리지 않게 주의'),
   ...svc('2.3 Supabase — 데이터베이스(장부·금고)', 'Supabase는 PostgreSQL이라는 데이터베이스를 웹에서 쉽게 쓰게 해 주는 서비스입니다. 엑셀처럼 표를 보고, SQL이라는 명령어로 표를 만들 수 있습니다.',
     '진단 결과(responses), 신청자·동의 기록(leads), 메일 발송 기록(email_logs), 과다 요청 차단 기록(rate_limit_events) 저장',
     '서울 리전 제공(개인정보가 국내 서버에 저장), 무료로 시작 가능, 보안 기능(RLS)이 기본 제공',
@@ -146,7 +146,7 @@ const ch2 = [
     'Widget(확인 상자) 생성, Hostname(이 위젯을 쓸 수 있는 주소) 등록, Site Key(공개)·Secret Key(비밀) 발급, Rotate(비밀키 재발급)',
     '무료', 'Hostname에 실제 주소(moneycode.miraeium.com)가 없으면 확인 상자가 오류를 냄. Secret Key가 화면 캡처 등으로 노출되면 Rotate로 교체'),
   ...svc('2.5 Resend — 메일 발송', 'Resend는 프로그램이 자동으로 메일을 보내게 해 주는 서비스입니다. 개인 Gmail로 자동 발송하면 하루 한도가 낮고 스팸 처리되기 쉬워 전문 발송 서비스를 씁니다.',
-    '신청자에게 리포트 메일 발송(발신: 머니코드 <report@moneycode.miraeium.com>), 발송 결과 기록',
+    '신청자에게 리포트 메일 발송(발신: 머니ID <report@moneycode.miraeium.com>), 발송 결과 기록',
     '개발자용으로 설정이 간단하고 무료 한도가 충분. 내 도메인으로 보내 신뢰도가 높음',
     'Domains(발신 도메인 인증: SPF·DKIM), API Keys(Sending access 권한만 가진 키), Logs(발송 기록), 지역 Tokyo 선택',
     '무료: 하루 100통, 월 3,000통', '도메인 인증(Verified) 전에는 남에게 메일이 가지 않음. 하루 100통을 넘기면 발송 실패 → 신청이 늘면 유료 전환 검토'),
@@ -156,9 +156,9 @@ const ch2 = [
     'DNS 관리툴 → 레코드 추가(CNAME·MX·TXT), 호스트 입력 시 .miraeium.com 앞부분만',
     '도메인 연 이용료(가비아 기준)', '기존 레코드는 지우지 않고 “추가”만. 반영까지 몇 분~최대 몇 시간. 휴대폰은 이전에 실패한 기록을 잠시 기억해(DNS 캐시) 늦게 열릴 수 있음'),
   ...svc('2.7 Google 시트 + Apps Script — 운영자 명부', 'Apps Script는 구글 시트에 붙어서 자동으로 일하는 작은 프로그램입니다. 정해진 시간마다 실행되도록 예약(트리거)할 수 있습니다.',
-    '15분마다 머니코드 서버에서 신청자 명단을 받아 한글 칸 이름으로 시트에 정리. 연락상태·메모 칸 제공',
+    '15분마다 머니ID 서버에서 신청자 명단을 받아 한글 칸 이름으로 시트에 정리. 연락상태·메모 칸 제공',
     'Supabase 화면은 영문이고 휴대폰에서 보기 어려움. 구글 시트는 익숙하고 휴대폰 앱으로도 편하게 확인 가능',
-    'Apps Script 편집기, 사용자 메뉴(머니코드), 스크립트 속성(토큰 보관), 시간 기반 트리거(15분 자동 실행), UrlFetchApp(서버에 요청)',
+    'Apps Script 편집기, 사용자 메뉴(머니ID), 스크립트 속성(토큰 보관), 시간 기반 트리거(15분 자동 실행), UrlFetchApp(서버에 요청)',
     '무료(개인 구글 계정 한도 내)', '시트에 개인정보가 담김 → 공유 금지, 2단계 인증. 개인정보처리방침에 Google LLC를 처리 위탁처로 추가함'),
   ...svc('2.8 Claude Code — 함께 일한 AI 개발자', 'Claude Code는 대화로 지시하면 기획 문서 작성, 코드 작성, 테스트, GitHub 업로드까지 수행하는 AI 개발 도구입니다.',
     'Phase 0~7 기획·콘텐츠·코드 구현·테스트·배포 보조, 설정 안내 페이지와 이 매뉴얼 작성',
@@ -194,7 +194,7 @@ const ch3 = [
 
   H2('3.3 Supabase 데이터베이스 만들기'),
   P('**목적**: 진단 결과와 신청자 정보를 안전하게 저장할 표를 만들고, 사이트가 DB에 접속할 열쇠(Secret key)를 받습니다.'),
-  ...uses(['New project: 독립된 데이터베이스 하나를 만듭니다. 지역(Region)을 서울로 골라 개인정보를 국내 서버에 둡니다.', 'SQL Editor: 표·함수를 만드는 명령(SQL)을 실행하는 창. 머니코드 설치 SQL은 표 4개·함수 3개를 만들고 모든 표에 RLS를 켭니다.', 'RLS(Row Level Security): 외부에서 표를 직접 읽거나 쓰지 못하게 잠그는 기능. 머니코드는 서버만 Secret key로 접근합니다.']),
+  ...uses(['New project: 독립된 데이터베이스 하나를 만듭니다. 지역(Region)을 서울로 골라 개인정보를 국내 서버에 둡니다.', 'SQL Editor: 표·함수를 만드는 명령(SQL)을 실행하는 창. 머니ID 설치 SQL은 표 4개·함수 3개를 만들고 모든 표에 RLS를 켭니다.', 'RLS(Row Level Security): 외부에서 표를 직접 읽거나 쓰지 못하게 잠그는 기능. 머니ID는 서버만 Secret key로 접근합니다.']),
   H3('① 프로젝트 만들기'),
   ...steps(['supabase.com → GitHub로 가입 → **New project**', 'Project name **moneycode**(②), Database Password는 **Generate**로 만들어 안전한 곳에 보관(③)', 'Region **Northeast Asia (Seoul)**(④) → **Create new project**(⑤) → 1~2분 대기']),
   ...FIG('02-supabase-new', 'Supabase 새 프로젝트 — 이름·비밀번호·서울 리전'),
@@ -238,15 +238,15 @@ const ch3 = [
 
   H2('3.8 정식 모드 전환과 상태 점검'),
   P('**목적**: 테스트 링크 모드(이메일 없이 운영)를 끄고 정식 모드(이메일 발송)로 바꾼 뒤, 모든 연결이 정상인지 한 번에 확인합니다.'),
-  ...uses(['/api/health: 머니코드에 만들어 둔 상태 점검 주소. 비밀값은 보여 주지 않고 “준비됐는지”만 알려 줍니다. 빠진 변수가 있으면 이름만 표시합니다.']),
+  ...uses(['/api/health: 머니ID에 만들어 둔 상태 점검 주소. 비밀값은 보여 주지 않고 “준비됐는지”만 알려 줍니다. 빠진 변수가 있으면 이름만 표시합니다.']),
   ...steps(['Vercel 환경변수 정리: RESEND_API_KEY·MAIL_FROM **추가**, NEXT_PUBLIC_SITE_URL을 https://moneycode.miraeium.com으로 **수정**, MONEYCODE_PREVIEW **삭제** → Redeploy', '브라우저로 **moneycode.miraeium.com/api/health** 열기', 'env·db·functions가 **ok**, preview가 **false**면 정식 모드', '휴대폰으로 진단 → 결과 직전 신청 화면에서 이름·이메일 입력 → 메일 도착(받은편지함·프로모션·스팸함) 확인']),
   ...FIG('15-health', '상태 점검 결과 읽는 법'),
 
   H2('3.9 신청자 명단 구글 시트 자동 동기화'),
   P('**목적**: 영문인 Supabase 대신 익숙한 구글 시트에서 한글 칸 이름으로 신청자 명단을 봅니다. 15분마다 자동으로 새로 고쳐집니다.'),
   ...uses(['읽기 전용 내보내기 주소(/api/export/leads): 시트 전용 토큰이 맞을 때만 명단을 줍니다. Supabase Secret key는 구글로 보내지 않습니다.', 'Apps Script 스크립트 속성: 토큰을 코드가 아닌 별도 금고에 저장', '시간 기반 트리거: 15분마다 자동 실행', '항목 안내 시트: 시트 칸 ↔ 동의서 항목 ↔ Supabase 영문 칸 대조표']),
-  ...steps(['안내 페이지(docs/setup/sheets-sync.html)에서 **토큰 새로 만들기 → 복사**', 'Vercel 환경변수 **SHEETS_EXPORT_TOKEN**(Production, Sensitive) → Redeploy → /api/health에 "sheetsExport":true 확인', 'sheets.new로 새 시트 **머니코드 신청자 (비공개)** → **확장 프로그램 → Apps Script**(①②) → 코드 붙여넣기·저장(③)', '시트 새로고침 → 메뉴 **머니코드**(④) → **토큰 설정**(⑤) → 권한 승인 → **지금 동기화**(⑥) → **자동 동기화 켜기**']),
-  ...FIG('16-sheets-appsscript', 'Apps Script 열기와 머니코드 메뉴'),
+  ...steps(['안내 페이지(docs/setup/sheets-sync.html)에서 **토큰 새로 만들기 → 복사**', 'Vercel 환경변수 **SHEETS_EXPORT_TOKEN**(Production, Sensitive) → Redeploy → /api/health에 "sheetsExport":true 확인', 'sheets.new로 새 시트 **머니ID 신청자 (비공개)** → **확장 프로그램 → Apps Script**(①②) → 코드 붙여넣기·저장(③)', '시트 새로고침 → 메뉴 **머니ID**(④) → **토큰 설정**(⑤) → 권한 승인 → **지금 동기화**(⑥) → **자동 동기화 켜기**']),
+  ...FIG('16-sheets-appsscript', 'Apps Script 열기와 머니ID 메뉴'),
   ...FIG('17-sheets-auth', '처음 한 번 나오는 권한 승인 화면 — 고급 → 이동 → 허용'),
   ...FIG('18-sheets-result', '동기화된 신청자 시트 — 동의 칸과 운영자 메모 칸'),
 ];
@@ -264,10 +264,10 @@ const ch4 = [
     ['MONEYCODE_SUPABASE_SERVICE_ROLE_KEY', '비밀', 'Supabase API Keys의 Secret key', 'DB 읽기·쓰기(서버 전용 전권 열쇠)'],
     ['APP_HMAC_SECRET', '비밀', '안내 페이지에서 무작위 생성(32자 이상)', '수신거부 링크 서명, IP·이메일을 원문 대신 암호화 저장'],
     ['RESEND_API_KEY', '비밀', 'Resend API Keys(Sending access)', '리포트 메일 발송'],
-    ['MAIL_FROM', '공개', '직접 입력: 머니코드 <report@moneycode.miraeium.com>', '메일 보낸 사람 표시'],
+    ['MAIL_FROM', '공개', '직접 입력: 머니ID <report@moneycode.miraeium.com>', '메일 보낸 사람 표시'],
     ['SHEETS_EXPORT_TOKEN', '비밀', '시트 안내 페이지에서 무작위 생성', '구글 시트가 명단을 읽어 갈 때 확인'],
     ['MONEYCODE_PREVIEW', '없음', '테스트 기간에만 1', '테스트 링크 모드. 정식 운영에서는 없어야 함'],
-    ['SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 등', '자동', 'Vercel–Supabase 자동 연동이 만든 값', '머니코드는 MONEYCODE_ 값을 먼저 사용. 다른 프로젝트를 가리킬 수 있으니 헷갈리지 않기']], [3.1, 0.6, 1.9, 1.9]),
+    ['SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 등', '자동', 'Vercel–Supabase 자동 연동이 만든 값', '머니ID는 MONEYCODE_ 값을 먼저 사용. 다른 프로젝트를 가리킬 수 있으니 헷갈리지 않기']], [3.1, 0.6, 1.9, 1.9]),
   P('* Project URL은 비밀은 아니지만 굳이 공개할 필요는 없는 값입니다.', { size: 18, color: GRAY }),
   H2('4.2 가비아 DNS 레코드 전체 목록'),
   ...T(['타입', '호스트', '값/위치', '기능'], [
@@ -283,7 +283,7 @@ const ch4 = [
     ['Cloudflare', 'Turnstile → moneycode → Settings', 'Hostname 추가, Secret Key Rotate, 통계(Analytics)'],
     ['Resend', 'Domains, API Keys, Logs', '도메인 인증 상태, 키 관리, 메일 발송 기록·실패 이유'],
     ['가비아', 'My가비아 → DNS 관리툴 → miraeium.com 설정', 'DNS 레코드 추가·확인'],
-    ['Google 시트', '머니코드 메뉴, 동기화 기록 시트', '수동 동기화, 자동 동기화 켜기/끄기, 토큰 교체']], [1, 2.4, 2.6]),
+    ['Google 시트', '머니ID 메뉴, 동기화 기록 시트', '수동 동기화, 자동 동기화 켜기/끄기, 토큰 교체']], [1, 2.4, 2.6]),
 ];
 
 // ───────────────────────── 제5장 운영
@@ -328,9 +328,9 @@ const ch6 = [
   P('구축 중 실제로 일어난 문제와 해결 방법입니다. 문제가 생기면 먼저 **/api/health**를 열어 어느 부분이 문제인지 좁히세요.'),
   ...T(['증상', '원인', '해결'], [
     ['SQL은 “성공”인데 확인 결과가 7줄이 안 됨(사이트에서 PGRST202)', '설치 SQL이 중간에 멈춰 함수가 일부 빠짐', '초기화+재설치 SQL 실행(맨 아래 notify pgrst 줄 확인) → 확인 SQL 다시'],
-    ['Supabase 프로젝트가 두 개라 헷갈림', 'Vercel 자동 연동이 다른 프로젝트(bhlf…)를 연결', '머니코드 전용 이름 MONEYCODE_SUPABASE_* 에 moneycode 프로젝트(dnsm…) 값을 넣음. 앱은 이 값을 먼저 사용'],
+    ['Supabase 프로젝트가 두 개라 헷갈림', 'Vercel 자동 연동이 다른 프로젝트(bhlf…)를 연결', '머니ID 전용 이름 MONEYCODE_SUPABASE_* 에 moneycode 프로젝트(dnsm…) 값을 넣음. 앱은 이 값을 먼저 사용'],
     ['NEXT_PUBLIC 변수 저장 시 경고', 'Vercel이 “브라우저에 노출된다”고 알림', 'Site Key·사이트 주소 같은 공개값이면 그대로 저장. 비밀값이면 이름을 바꿔야 함'],
-    ['AI Gateway API 키를 넣어야 하나 헷갈림', 'Vercel의 다른 기능(AI Gateway) 화면', '머니코드는 쓰지 않음. 만든 키가 있으면 삭제'],
+    ['AI Gateway API 키를 넣어야 하나 헷갈림', 'Vercel의 다른 기능(AI Gateway) 화면', '머니ID는 쓰지 않음. 만든 키가 있으면 삭제'],
     ['Turnstile “Hostname” 오류', '위젯에 현재 사이트 주소가 등록되지 않음', 'Turnstile → moneycode → Settings → Hostname에 주소 추가'],
     ['Resend 레코드가 계속 Pending', 'DNS 반영 지연 또는 호스트 입력 실수', '가비아 호스트가 .miraeium.com 앞부분만인지 확인, 몇 시간 대기 후 Verify 다시'],
     ['/api/health에 "missingEnv":["MAIL_FROM"]', '정식 모드에 필요한 변수 누락', 'Vercel에 MAIL_FROM 추가 → Redeploy'],
@@ -343,7 +343,7 @@ const ch6 = [
 const ch7 = [
   H1('제7장 요금제 주의점과 보안·개인정보 체크리스트'),
   H2('7.1 무료 요금제의 조건'),
-  ...BOX('Vercel Hobby는 “개인·비상업 용도”로 제한됩니다', ['Vercel 약관은 Hobby(무료) 요금제를 개인적·비상업적 사용으로 한정합니다. 머니코드는 상담 신청을 받는 등 사업과 연결될 수 있어, 정식 운영이 본격화되면 **Pro 요금제 전환을 검토**하는 것이 안전합니다. 경계가 애매하면 Vercel에 직접 문의하세요.'], 'warn'),
+  ...BOX('Vercel Hobby는 “개인·비상업 용도”로 제한됩니다', ['Vercel 약관은 Hobby(무료) 요금제를 개인적·비상업적 사용으로 한정합니다. 머니ID는 상담 신청을 받는 등 사업과 연결될 수 있어, 정식 운영이 본격화되면 **Pro 요금제 전환을 검토**하는 것이 안전합니다. 경계가 애매하면 Vercel에 직접 문의하세요.'], 'warn'),
   ...BOX('Supabase 무료 프로젝트는 일주일 비활성 시 일시정지됩니다', ['신청이 거의 없는 기간이 일주일 이상 이어지면 프로젝트가 일시정지되어 사이트가 오류를 낼 수 있습니다. 정지되면 Supabase 대시보드에서 다시 켤 수 있고(Restore), Pro 요금제는 정지되지 않습니다. 구글 시트 15분 동기화가 DB를 주기적으로 읽긴 하지만, 정지를 막아 준다고 보장할 수는 없습니다.'], 'warn'),
   ...T(['서비스', '무료 한도', '넘으면'], [
     ['Supabase', 'DB 500MB, 활성 프로젝트 2개', 'Pro 요금제'], ['Resend', '하루 100통, 월 3,000통', '발송 실패 → 유료 플랜'],
@@ -379,7 +379,7 @@ const appx = [
 
 const doc = new Document({
   features: { updateFields: true },
-  creator: '미래이음랩', title: '머니코드 구축·운영 매뉴얼',
+  creator: '미래이음랩', title: '머니ID 구축·운영 매뉴얼',
   styles: {
     default: { document: { run: { font: FONT, size: 21, color: '000000' }, paragraph: { spacing: { line: 300, lineRule: LineRuleType.AUTO } } } },
     paragraphStyles: [
@@ -391,8 +391,8 @@ const doc = new Document({
   numbering: { config: numberingConfigs },
   sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [r('머니코드 구축·운영 매뉴얼 | ', { size: 17, color: GRAY }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 17, color: GRAY })] })] }) },
+    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [r('머니ID 구축·운영 매뉴얼 | ', { size: 17, color: GRAY }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 17, color: GRAY })] })] }) },
     children: [...cover, ...toc, ...summary, ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, ...ch6, ...ch7, ...appx],
   }],
 });
-Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.resolve(__dirname, '../머니코드_구축운영_매뉴얼.docx'), b); console.log('written', b.length); });
+Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.resolve(__dirname, '../머니ID_구축운영_매뉴얼.docx'), b); console.log('written', b.length); });

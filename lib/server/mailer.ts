@@ -49,7 +49,7 @@ export async function buildReportEmail(input: Omit<ReportMailInput, 'lead'> & { 
       operator: OPERATOR,
     }),
   );
-  const subject = subjectFor('report', `${input.name}님의 머니코드 리포트: ${v.typeCode} ${v.nickname}`);
+  const subject = subjectFor('report', `${input.name}님의 머니ID 리포트: ${v.typeCode} ${v.nickname}`);
   return { html, subject };
 }
 

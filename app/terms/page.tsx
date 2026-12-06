@@ -8,7 +8,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="이용약관" updated="2026-11-29">
       <Section title="1. 서비스">
-        <p>머니코드는 {OPERATOR.name}가 제공하는 무료 금융 성향 진단 서비스로, 15문항 응답을 바탕으로 금융 행동 경향과 교육용 리포트를 제공합니다.</p>
+        <p>머니ID는 {OPERATOR.name}가 제공하는 무료 금융 성향 진단 서비스로, 15문항 응답을 바탕으로 금융 행동 경향과 교육용 리포트를 제공합니다.</p>
       </Section>
       <Section title="2. 서비스의 성격">
         <p>{DISCLAIMER_FULL}</p>

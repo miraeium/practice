@@ -6,7 +6,7 @@ import { z } from 'zod';
  * 운영(production)에서는 전부 필수, 로컬 개발·테스트에서는 비어 있으면 메모리 저장소·모의 발송으로 동작.
  */
 const schema = z.object({
-  /** 머니코드 전용 이름(우선). Vercel의 Supabase 자동 연동 값(SUPABASE_*)과 부딪히지 않게 함 */
+  /** 머니ID 전용 이름(우선). Vercel의 Supabase 자동 연동 값(SUPABASE_*)과 부딪히지 않게 함 */
   MONEYCODE_SUPABASE_URL: z.url().optional(),
   MONEYCODE_SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   SUPABASE_URL: z.url().optional(),

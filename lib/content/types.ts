@@ -1,4 +1,4 @@
-/** 머니코드 콘텐츠 타입 — content/questions.json, content/reports/*.md 의 구조 */
+/** 머니ID 콘텐츠 타입 — content/questions.json, content/reports/*.md 의 구조 */
 
 export const AXIS_IDS = ['info', 'basis', 'decide', 'manage', 'risk'] as const;
 export type AxisId = (typeof AXIS_IDS)[number];

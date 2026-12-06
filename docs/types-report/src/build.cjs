@@ -1,4 +1,4 @@
-// 머니코드 32유형 진단 체계 보고서 생성기 — 원본: content/ (questions.json, reports/*.md → generated/content.json, finance-profiles.md 등)
+// 머니ID 32유형 진단 체계 보고서 생성기 — 원본: content/ (questions.json, reports/*.md → generated/content.json, finance-profiles.md 등)
 // 실행: (루트에서) npx tsx scripts/build-content.ts && node docs/types-report/src/build.cjs
 const fs = require('fs');
 const path = require('path');
@@ -95,9 +95,9 @@ function renderBlock(rep, no) {
 const today = '2026년 12월 5일';
 const cover = [P('', { after: 1300 }),
   new Paragraph({ children: [r('진단 체계 보고서 · 콘텐츠 전문', { size: 22, bold: true, color: BLUE })], spacing: { after: 160 } }),
-  new Paragraph({ children: [r('머니코드 32유형 진단 보고서', { size: 50, bold: true, color: NAVY })], spacing: { after: 120 }, border: { bottom: { style: BorderStyle.SINGLE, size: 16, color: BLUE, space: 8 } } }),
+  new Paragraph({ children: [r('머니ID 32유형 진단 보고서', { size: 50, bold: true, color: NAVY })], spacing: { after: 120 }, border: { bottom: { style: BorderStyle.SINGLE, size: 16, color: BLUE, space: 8 } } }),
   new Paragraph({ children: [r('5축·15문항 진단 설계와 16유형 × 위험반응 G/W 리포트 전문', { size: 27, color: NAVY })], spacing: { after: 220 } }),
-  P('머니코드가 어떤 근거로 사람의 금융 행동 성향을 5개 축으로 나누고, 15개 문항으로 어떻게 판정하며, 32가지 결과마다 어떤 리포트를 보여 주는지를 한 권으로 정리했습니다. 진단 설계의 근거(행동재무 연구), 문항 전문과 채점 규칙, 리포트 작성 규격, 16개 기본 유형의 리포트 전문(G형·W형 변형 포함)을 담았습니다.', { color: '333333' }),
+  P('머니ID가 어떤 근거로 사람의 금융 행동 성향을 5개 축으로 나누고, 15개 문항으로 어떻게 판정하며, 32가지 결과마다 어떤 리포트를 보여 주는지를 한 권으로 정리했습니다. 진단 설계의 근거(행동재무 연구), 문항 전문과 채점 규칙, 리포트 작성 규격, 16개 기본 유형의 리포트 전문(G형·W형 변형 포함)을 담았습니다.', { color: '333333' }),
   P('', { after: 260 }),
   ...T(['항목', '내용'], [['문서 번호', 'MC-RPT-2026-02 · 버전 1.0'], ['작성일', today], ['콘텐츠 버전', `문항 v${Q.version} · 리포트 v1.0.0 (16종)`], ['운영 주체', '미래이음랩 · 대표 현승민 CFP'], ['원본 파일', 'content/questions.json · content/reports/*.md · content/finance-profiles.md · content/scoring.md'], ['서비스', 'https://moneycode.miraeium.com']], [1, 3]),
   ...BOX('이용 시 유의사항', [`• ${DISCLAIMER}`, `• ${TRADEMARK}`, '• 유형 결과는 “지금의 경향”이며 고정된 성격 판정이 아닙니다. 15문항(축당 3문항)의 짧은 진단이라 측정 정밀도에 한계가 있습니다(1.4절).'], 'warn'),
@@ -107,7 +107,7 @@ const toc = [new Paragraph({ children: [r('목차', { size: 30, bold: true, colo
 
 // ── 이그제큐티브 서머리
 const summary = [H1('이그제큐티브 서머리'),
-  P('머니코드는 20~30대가 자신의 돈 습관을 비난 없이 이해하고, 30일 안에 해 볼 행동 3가지를 얻도록 설계한 금융 행동 성향 진단입니다. 투자자문·상품 추천이 아닌 금융 교육·엔터테인먼트 도구입니다.'),
+  P('머니ID는 20~30대가 자신의 돈 습관을 비난 없이 이해하고, 30일 안에 해 볼 행동 3가지를 얻도록 설계한 금융 행동 성향 진단입니다. 투자자문·상품 추천이 아닌 금융 교육·엔터테인먼트 도구입니다.'),
   H2('진단 한눈에 보기'),
   ...T(['항목', '내용'], [['문항', '15문항(5축 × 3), A/B 양자택일, 약 100초'], ['판정 축', '정보원천(C/R) · 판단근거(D/V) · 결정기준(L/H) · 운용방식(B/O) · 위험반응(G/W)'], ['결과', '기본 16유형 × 위험반응 2 = 32유형, 표기 예: CDLB-G'],
     ['성향 강도', '축마다 62.5%(살짝) 또는 87.5%(뚜렷함) 두 단계로 표시'], ['리포트', '9블록, 사용자 1명 기준 900~1,300자. 응답 근거 문장 5개가 사용자 답에 따라 자동으로 들어감'], ['제공 방식', '화면 요약(무료) + 이름·이메일 신청 시 리포트 전문(화면·메일)']], [1, 4]),
@@ -133,10 +133,10 @@ const ch1 = [H1('제1장 진단 개요와 설계 원칙'),
   B('**상품 권유 금지**: 예금·적금·ISA·연금저축·IRP·적립식 ETF 같은 **카테고리**만 다룬다. 종목·회사·상품 브랜드명 없음.'),
   B('**정보 70 : 위트 30**: 신뢰감 있는 금융 정보에 공유하고 싶은 재미를 더한다. 2인칭 존댓말, 단정 대신 경향(“~할 가능성이 높아요”).'),
   H2('1.3 이론적 배경'),
-  P('머니코드의 4축 구조는 MBTI의 4지표(에너지 방향·인식·판단·생활 양식)에서 영감을 받았지만, 성격 자체가 아니라 **금융 행동**을 묻도록 새로 정의했습니다. 여기에 손실·변동 앞의 반응을 묻는 5번째 축(위험반응)을 더해 32유형이 됩니다. 각 축은 행동재무학에서 반복 확인된 편향(군집행동, 확증편향, 과잉확신, 심적회계, 현재편향, 손실회피 등)과 연결됩니다(2.2절).'),
+  P('머니ID의 4축 구조는 MBTI의 4지표(에너지 방향·인식·판단·생활 양식)에서 영감을 받았지만, 성격 자체가 아니라 **금융 행동**을 묻도록 새로 정의했습니다. 여기에 손실·변동 앞의 반응을 묻는 5번째 축(위험반응)을 더해 32유형이 됩니다. 각 축은 행동재무학에서 반복 확인된 편향(군집행동, 확증편향, 과잉확신, 심적회계, 현재편향, 손실회피 등)과 연결됩니다(2.2절).'),
   ...BOX('상표·독립성 고지', [TRADEMARK, '보고서의 “닮은 결” 표기(예: ESTJ-A)는 설명 맥락의 참고용이며, 결과 화면에서도 보조 문구로만 노출합니다.'], 'key'),
   H2('1.4 측정 한계와 대응'),
-  ...T(['한계', '내용', '머니코드의 대응'], [
+  ...T(['한계', '내용', '머니ID의 대응'], [
     ['재검사 안정성', '유형 검사는 다시 하면 최소 한 축이 바뀌는 경우가 적지 않다고 보고됨(Pittenger, 1993; 2005)', '결과를 “지금의 경향”으로 표현, 축별 강도 % 표시, 90일 재검사 안내'],
     ['이분법 문제', '대부분의 점수는 양 끝이 아닌 중간에 몰림(Bess & Harvey, 2002)', '강도를 62.5% / 87.5%로 보수 표시, 100% 단정 없음'],
     ['예측력', '성과·적성 예측 근거가 약함(Stein & Swan, 2019)', '유형 간 우열·적성 단정 금지'],
@@ -154,7 +154,7 @@ const AX = [
 ];
 // 화면 라벨과 맞춤
 AX.forEach((row, i) => { const a = axes[i]; row[2] = `${a.poles.first.code} ${a.poles.first.label}: ${row[2].split(': ')[1]}`; row[3] = `${a.poles.second.code} ${a.poles.second.label}: ${row[3].split(': ')[1]}`; });
-const ch2 = [H1('제2장 머니코드 5축 체계'),
+const ch2 = [H1('제2장 머니ID 5축 체계'),
   H2('2.1 5축 정의'),
   ...T(['축', '묻는 것', '첫 번째 극', '두 번째 극'], AX, [0.9, 1.5, 2, 2]),
   P('**표기법**: 기본 코드 4글자 + 하이픈 + 위험반응 1글자 → 예: CVHO-G, RDLB-W. 4번째 축의 글자는 16Personalities의 A(Assertive)와 헷갈리지 않도록 A 대신 **B(Blueprint)**를 씁니다.'),
@@ -166,7 +166,7 @@ const ch2 = [H1('제2장 머니코드 5축 체계'),
     ['L 효율형', '비용·수수료·세금 계산', '과잉확신, 과잉매매', 'Barber & Odean (2000, 2001)'], ['H 가치형', '목표 기반 저축 동기, 관계 자산', '심적회계, 관계 지출 경계 흐림', 'Thaler (1999)'],
     ['B 설계형', '자동화로 꾸준함 확보', '현상유지 편향, 매몰비용', 'Samuelson & Zeckhauser (1988); Madrian & Shea (2001)'], ['O 기회형', '기회 포착, 상황 적응', '현재편향, 충동 지출', 'Laibson (1997)'],
     ['G 단단한', '변동장에서 계획 유지', '위험 과소평가, 처분효과', 'Shefrin & Statman (1985)'], ['W 섬세한', '위험 조기 감지, 방어 준비', '손실회피, 근시안적 손실회피', 'Kahneman & Tversky (1979); Benartzi & Thaler (1995)']], [1.1, 1.8, 1.8, 2.3]),
-  H2('2.3 공통 설계 — 머니코드 워터폴'),
+  H2('2.3 공통 설계 — 머니ID 워터폴'),
   P('모든 유형의 30일 액션과 포트폴리오 ‘성격’은 아래 순서 위에 자리를 둡니다. 유형은 **순서가 아니라 실행 방식**을 바꿉니다(예: 설계형은 자동이체로, 기회형은 챌린지로).'),
   ...T(['단계', '내용', '대표 카테고리'], [['0', '한 장 재무상태표·현금흐름표: 자산·부채·월 고정/변동 지출 파악', '가계부·엑셀'], ['1', '지출 통제: 통장 쪼개기(급여·고정·변동·비상)', '수시입출금 통장, 파킹형 통장'], ['2', '비상자금: 월 생활비 3~6개월분(일반적으로 권장되는 범위)', '파킹형 통장, CMA, 단기 예금'], ['3', '고금리 부채 상환', '—'], ['4', '절세계좌', 'ISA, 연금저축, IRP'], ['5', '장기 적립', '적립식 글로벌 인덱스 ETF, TDF']], [0.6, 3.2, 2.2]),
 ];
@@ -258,7 +258,7 @@ const appx = [H1('부록 A. 응답 근거 문장 30개'),
 ];
 
 const doc = new Document({
-  features: { updateFields: true }, creator: '미래이음랩', title: '머니코드 32유형 진단 보고서',
+  features: { updateFields: true }, creator: '미래이음랩', title: '머니ID 32유형 진단 보고서',
   styles: { default: { document: { run: { font: FONT, size: 21, color: '000000' }, paragraph: { spacing: { line: 300, lineRule: LineRuleType.AUTO } } } },
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 30, bold: true, color: NAVY }, paragraph: { spacing: { before: 120, after: 220 }, keepNext: true, outlineLevel: 0 } },
@@ -266,7 +266,7 @@ const doc = new Document({
       { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BLUE }, paragraph: { spacing: { before: 180, after: 70 }, keepNext: true, outlineLevel: 2 } }] },
   numbering: { config: numberingConfigs },
   sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [r('머니코드 32유형 진단 보고서 | ', { size: 17, color: GRAY }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 17, color: GRAY })] })] }) },
+    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [r('머니ID 32유형 진단 보고서 | ', { size: 17, color: GRAY }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 17, color: GRAY })] })] }) },
     children: [...cover, ...toc, ...summary, ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, ...ch6, ...appx] }],
 });
-Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.resolve(__dirname, '../머니코드_32유형_진단보고서.docx'), b); console.log('written', b.length); });
+Packer.toBuffer(doc).then((b) => { fs.writeFileSync(path.resolve(__dirname, '../머니ID_32유형_진단보고서.docx'), b); console.log('written', b.length); });

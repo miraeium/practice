@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>머니코드 Google 시트 동기화 설정</title><style>
+<title>머니ID Google 시트 동기화 설정</title><style>
 /* VOICE: 차분한 설치 안내서 · IDEA: 체크리스트 카드 · PICTURE: 큰 복사 버튼
-   COLOUR and TYPE: 머니코드 B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
+   COLOUR and TYPE: 머니ID B안 네이비·민트, 시스템 한글 서체 · LAYOUT: 480px 한 열 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0B132B);--s:light-dark(#F0F7F7,#1C2541);--ink:light-dark(#0B132B,#EEF4F6);--mu:light-dark(#3A506B,#9FB0C4);--p:light-dark(#1C2541,#5BC0BE);--op:light-dark(#fff,#0B132B);--a:light-dark(#23716F,#7FD3D1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
@@ -14,13 +14,13 @@ button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink)}
 .ok{color:var(--a);font-weight:700;text-align:center;min-height:24px;margin:8px 0 0}
 .row{border-top:1px solid color-mix(in srgb,var(--mu) 30%,transparent);padding:12px 0}.row:first-of-type{border-top:0}.k{font:700 14px/1.4 ui-monospace,monospace;word-break:break-all}.v{font:13px/1.4 ui-monospace,monospace;word-break:break-all;color:var(--mu);margin:4px 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sm{height:42px;font-size:14px}.warn{color:#B42318}.tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 6px;margin-left:6px;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a)}</style></head><body><main>
-<p class="mu">머니코드 · 운영 도구</p>
+<p class="mu">머니ID · 운영 도구</p>
 <h1>신청자 명단<br>Google 시트 자동 동기화</h1>
 <p class="mu">15분마다 신청자(이름·휴대폰 번호·이메일·진단 유형·동의 내역)가 <b>한글 칸 이름</b>으로 시트에 자동으로 들어와요. 동의를 철회한 사람은 다음 동기화 때 시트에서도 빠집니다.</p>
 <p class="ok" id="msg" aria-live="polite"></p>
 
 <div class="card"><b>1. 토큰 만들기</b><span class="tag">이 페이지에서</span>
-<p class="mu">시트가 머니코드 서버에 들어갈 때 쓰는 전용 열쇠예요. 명단 읽기만 할 수 있고, Supabase 비밀키는 Google로 가지 않아요. 아래 버튼을 누르면 이 기기 안에서만 무작위로 만들어져요(어디에도 전송·저장되지 않음).</p>
+<p class="mu">시트가 머니ID 서버에 들어갈 때 쓰는 전용 열쇠예요. 명단 읽기만 할 수 있고, Supabase 비밀키는 Google로 가지 않아요. 아래 버튼을 누르면 이 기기 안에서만 무작위로 만들어져요(어디에도 전송·저장되지 않음).</p>
 <button id="gen">토큰 새로 만들기</button>
 <div class="v" id="tok" style="margin-top:10px;font-size:14px;color:var(--ink)"></div>
 <button id="copyTok" class="sm" style="display:none">토큰 복사</button>
@@ -34,23 +34,23 @@ textarea{width:100%;height:180px;margin-top:10px;border:1px solid var(--mu);bord
 <li>확인: <a href="https://moneycode.miraeium.com/api/health">moneycode.miraeium.com/api/health</a> 에 <b>"sheetsExport":true</b> 가 보이면 성공</li></ol></div>
 
 <div class="card"><b>3. 시트 만들고 스크립트 붙여넣기</b><ol>
-<li><a href="https://sheets.new">sheets.new</a> 로 새 스프레드시트 → 이름: <b>머니코드 신청자 (비공개)</b></li>
+<li><a href="https://sheets.new">sheets.new</a> 로 새 스프레드시트 → 이름: <b>머니ID 신청자 (비공개)</b></li>
 <li>메뉴 <b>확장 프로그램</b> → <b>Apps Script</b></li>
 <li>왼쪽 <b>Code.gs</b>(코드.gs)의 내용을 모두 지우고, 아래 <b>코드 복사</b> 후 붙여넣기 → 💾 저장</li>
-<li>스프레드시트 탭으로 돌아와 <b>새로고침(F5)</b> → 상단 메뉴에 <b>머니코드</b>가 생겨요</li></ol>
+<li>스프레드시트 탭으로 돌아와 <b>새로고침(F5)</b> → 상단 메뉴에 <b>머니ID</b>가 생겨요</li></ol>
 <button id="copyCode">코드 복사</button>
 <textarea id="code" readonly aria-label="Apps Script 코드">/**
- * 머니코드 신청자 → Google 시트 자동 동기화 (D-26)
+ * 머니ID 신청자 → Google 시트 자동 동기화 (D-26)
  *
  * 동작
- *  - 머니코드 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 &#x27;신청자&#x27; 시트를 통째로 다시 씁니다.
+ *  - 머니ID 서버의 읽기 전용 주소(/api/export/leads)에서 신청자 명단을 받아 &#x27;신청자&#x27; 시트를 통째로 다시 씁니다.
  *  - 철회·삭제된 사람은 다음 동기화 때 시트에서도 사라집니다(DB와 같은 상태 유지).
  *  - 오른쪽 &#x27;연락상태&#x27;·&#x27;메모&#x27; 칸은 운영자가 직접 적는 칸으로, ID 기준으로 보존됩니다.
  *    (그 사람이 동의를 철회해 명단에서 빠지면 메모도 함께 지워집니다.)
  *  - 서버 응답이 실패하면 시트를 지우지 않고 그대로 둡니다.
  *
  * 보안
- *  - 토큰은 코드에 적지 않고 &#x27;스크립트 속성&#x27;에만 저장합니다(메뉴 &gt; 머니코드 &gt; 토큰 설정).
+ *  - 토큰은 코드에 적지 않고 &#x27;스크립트 속성&#x27;에만 저장합니다(메뉴 &gt; 머니ID &gt; 토큰 설정).
  *  - Supabase 비밀키는 이 스크립트에 넣지 않습니다.
  *  - 이 스프레드시트는 개인정보가 담기므로 다른 사람과 공유하지 마세요.
  */
@@ -81,7 +81,7 @@ const ID_COL = DATA_HEADERS.indexOf(&#x27;관리번호(ID)&#x27;); // 0부터
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu(&#x27;머니코드&#x27;)
+    .createMenu(&#x27;머니ID&#x27;)
     .addItem(&#x27;지금 동기화&#x27;, &#x27;syncLeads&#x27;)
     .addSeparator()
     .addItem(`자동 동기화 켜기 (${CONFIG.INTERVAL_MINUTES}분마다)`, &#x27;enableAutoSync&#x27;)
@@ -94,12 +94,12 @@ function onOpen() {
 
 function setToken() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt(&#x27;머니코드 토큰 설정&#x27;, &#x27;Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.&#x27;, ui.ButtonSet.OK_CANCEL);
+  const r = ui.prompt(&#x27;머니ID 토큰 설정&#x27;, &#x27;Vercel에 넣은 SHEETS_EXPORT_TOKEN 값을 그대로 붙여넣으세요.&#x27;, ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const token = r.getResponseText().trim();
   if (token.length &lt; 32) return ui.alert(&#x27;토큰은 32자 이상이어야 해요. 다시 확인해 주세요.&#x27;);
   PropertiesService.getScriptProperties().setProperty(&#x27;MONEYCODE_EXPORT_TOKEN&#x27;, token);
-  ui.alert(&#x27;저장했어요. 메뉴 &gt; 머니코드 &gt; 지금 동기화 를 눌러 확인해 보세요.&#x27;);
+  ui.alert(&#x27;저장했어요. 메뉴 &gt; 머니ID &gt; 지금 동기화 를 눌러 확인해 보세요.&#x27;);
 }
 
 function setUrl() {
@@ -135,7 +135,7 @@ function syncLeads() {
     const token = props.getProperty(&#x27;MONEYCODE_EXPORT_TOKEN&#x27;);
     const url = props.getProperty(&#x27;MONEYCODE_EXPORT_URL&#x27;) || CONFIG.DEFAULT_URL;
     const ss = SpreadsheetApp.getActive();
-    if (!token) return status_(ss, &#x27;토큰이 없어요: 메뉴 &gt; 머니코드 &gt; 토큰 설정&#x27;, true);
+    if (!token) return status_(ss, &#x27;토큰이 없어요: 메뉴 &gt; 머니ID &gt; 토큰 설정&#x27;, true);
 
     const res = UrlFetchApp.fetch(url, {
       method: &#x27;get&#x27;,
@@ -250,10 +250,10 @@ function writeGuide_(ss) {
 </textarea></div>
 
 <div class="card"><b>4. 토큰 넣고 동기화 켜기</b><ol>
-<li>메뉴 <b>머니코드</b> → <b>토큰 설정</b> → 1번 토큰 붙여넣기 → 확인</li>
-<li>처음 한 번 <b>권한 승인</b> 창이 떠요: 본인 구글 계정 선택 → <b>고급</b> → <b>(안전하지 않음)으로 이동</b> → <b>허용</b><br><span class="mu">직접 만든 스크립트라 Google 검토 전이라는 안내예요. 요청 권한은 “이 스프레드시트 편집”, “외부 주소 연결(머니코드 서버)”, “자동 실행”뿐이에요.</span></li>
-<li>메뉴 <b>머니코드</b> → <b>지금 동기화</b> → <b>신청자</b> 시트에 명단이 채워지면 성공</li>
-<li>메뉴 <b>머니코드</b> → <b>자동 동기화 켜기 (15분마다)</b></li>
+<li>메뉴 <b>머니ID</b> → <b>토큰 설정</b> → 1번 토큰 붙여넣기 → 확인</li>
+<li>처음 한 번 <b>권한 승인</b> 창이 떠요: 본인 구글 계정 선택 → <b>고급</b> → <b>(안전하지 않음)으로 이동</b> → <b>허용</b><br><span class="mu">직접 만든 스크립트라 Google 검토 전이라는 안내예요. 요청 권한은 “이 스프레드시트 편집”, “외부 주소 연결(머니ID 서버)”, “자동 실행”뿐이에요.</span></li>
+<li>메뉴 <b>머니ID</b> → <b>지금 동기화</b> → <b>신청자</b> 시트에 명단이 채워지면 성공</li>
+<li>메뉴 <b>머니ID</b> → <b>자동 동기화 켜기 (15분마다)</b></li>
 <li>결과는 <b>동기화 기록</b> 시트 B1 칸에 남아요(예: “동기화 완료 · 3명 · 2026-12-05 15:30”)</li></ol></div>
 
 <div class="card"><b>시트 사용법</b><ol>

@@ -135,13 +135,13 @@ export default function ReportEmail(props: ReportEmailProps) {
           }
         `}</style>
       </Head>
-      <Preview>{`${props.name}님의 머니코드는 ${props.typeCode} ${props.nickname}`}</Preview>
+      <Preview>{`${props.name}님의 머니ID는 ${props.typeCode} ${props.nickname}`}</Preview>
       <Body className="mc-body" style={{ backgroundColor: '#FFFFFF', margin: 0, padding: '24px 0', fontFamily: FONT }}>
         <Container style={{ width: '100%', maxWidth: '600px', padding: '0 16px' }}>
           <Text style={{ ...p, fontSize: '13px', color: C.muted, textAlign: 'center' }}>교육·엔터테인먼트 목적이며 투자 권유가 아닙니다</Text>
 
           <Section className="mc-hero" style={{ backgroundColor: C.soft, borderRadius: '16px', padding: '22px 20px', margin: '0 0 12px' }}>
-            <Text style={{ ...p, fontSize: '13px', color: C.muted, margin: '0 0 4px' }}>{props.name}님의 머니코드</Text>
+            <Text style={{ ...p, fontSize: '13px', color: C.muted, margin: '0 0 4px' }}>{props.name}님의 머니ID</Text>
             <Heading as="h1" style={{ margin: '0', fontSize: '36px', lineHeight: '44px', fontWeight: 800, color: C.ink, letterSpacing: '1px' }}>
               {base}<span style={{ opacity: 0.7 }}>-{risk}</span>
             </Heading>
@@ -192,7 +192,7 @@ export default function ReportEmail(props: ReportEmailProps) {
 
           <Hr style={{ borderColor: C.line, margin: '8px 0 12px' }} />
           <Text style={{ ...p, fontSize: '12px', lineHeight: '18px', color: C.muted }}>
-            이 메일은 머니코드에서 리포트를 신청하신 분께 보내는 안내 메일입니다.
+            이 메일은 머니ID에서 리포트를 신청하신 분께 보내는 안내 메일입니다.
             <br />
             발신: {props.operator.name} · 대표 {props.operator.representative} · {props.operator.phone} · {props.operator.email}
             {props.operator.address ? ` · ${props.operator.address}` : ''}

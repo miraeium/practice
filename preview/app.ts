@@ -1,5 +1,5 @@
 /**
- * 머니코드 미리보기(정적 한 페이지) — 실제 앱과 같은 채점·리포트 조립·마크다운 코드를 그대로 묶는다.
+ * 머니ID 미리보기(정적 한 페이지) — 실제 앱과 같은 채점·리포트 조립·마크다운 코드를 그대로 묶는다.
  * 저장·이메일 없음. 빌드: npx tsx scripts/build-preview.ts → docs/preview/index.html
  */
 import bundle from '../lib/content/generated/content.json';
@@ -52,7 +52,7 @@ function landing() {
   <p class="notice">미리보기 버전 · 응답은 저장되지 않고 이메일은 보내지 않아요</p>
   <section class="hero land"><div class="blob"></div><h1>나는 돈을 어떻게<br>관리하는 사람일까?</h1><p>15문항, 약 100초.<br>나의 강점과 이번 달 해볼 일을 알려드려요.</p></section>
   <button class="pri" id="start">진단 시작하기</button>
-  <ul class="vals"><li><b>32</b><span>가지 머니코드</span></li><li><b>30일</b><span>액션 체크리스트</span></li><li><b>2가지</b><span>나와 맞는 유형 안내</span></li></ul>
+  <ul class="vals"><li><b>32</b><span>가지 머니ID</span></li><li><b>30일</b><span>액션 체크리스트</span></li><li><b>2가지</b><span>나와 맞는 유형 안내</span></li></ul>
   <section class="card"><h2>검토용: 32유형 리포트 바로 보기</h2>
    <p class="muted">진단 없이 원하는 유형의 결과 화면을 열어요(모든 축 ‘뚜렷함’ 기준).</p>
    <select id="pick" aria-label="유형 선택">${codes}</select><button class="sec" id="open">이 유형 보기</button></section>
@@ -124,7 +124,7 @@ function analyzing() {
   app.innerHTML = `<section class="anal" role="status"><div>${'?????'
     .split('')
     .map((c, i) => `<span style="animation-delay:${i * 120}ms">${c}</span>`)
-    .join('')}</div><p>머니코드를 분석하고 있어요</p></section>`;
+    .join('')}</div><p>머니ID를 분석하고 있어요</p></section>`;
   setTimeout(() => result(false), 1100);
 }
 
@@ -142,7 +142,7 @@ function result(fromPicker: boolean) {
   const axes = [...set.axes].sort((a, b) => a.order - b.order);
   app.innerHTML = `
   <p class="notice">${DISCLAIMER_SHORT}</p>
-  <section class="hero pop"><p class="muted">나의 머니코드</p><p class="code">${r.baseCode}<span>-${r.riskCode}</span></p><h1>${esc(nick)}</h1><p class="muted">${esc(doc.catchphrase)}</p></section>
+  <section class="hero pop"><p class="muted">나의 머니ID</p><p class="code">${r.baseCode}<span>-${r.riskCode}</span></p><h1>${esc(nick)}</h1><p class="muted">${esc(doc.catchphrase)}</p></section>
   <p class="ref">MBTI로는 ${esc(doc.ref)}-${r.riskCode === 'G' ? 'A' : 'T'}와 닮은 결이에요 · 공식 검사와 무관</p>
   <section class="card">${axes
     .map((a, i) => {
@@ -163,7 +163,7 @@ function result(fromPicker: boolean) {
   document.getElementById('again')!.onclick = () => (fromPicker ? landing() : ((answers = {}), (index = 0), quiz()));
   document.getElementById('copy')!.onclick = async (e) => {
     try {
-      await navigator.clipboard.writeText(`내 머니코드는 ${r.typeCode} ${nick}! ${doc.catchphrase}`);
+      await navigator.clipboard.writeText(`내 머니ID는 ${r.typeCode} ${nick}! ${doc.catchphrase}`);
       (e.target as HTMLElement).textContent = '복사했어요';
     } catch {
       (e.target as HTMLElement).textContent = '복사할 수 없어요';
@@ -188,7 +188,7 @@ function full(r: ScoreResult) {
     })
     .join('')}
   <aside class="disc">${DISCLAIMER_FULL}</aside>
-  <section class="card"><h2>머니코드와 MBTI</h2><p class="muted">${TRADEMARK_NOTE}</p></section>
+  <section class="card"><h2>머니ID와 MBTI</h2><p class="muted">${TRADEMARK_NOTE}</p></section>
   <div class="two"><button class="sec" id="sum">요약으로</button><button class="sec" id="home">처음으로</button></div>`;
   window.scrollTo(0, 0);
   document.getElementById('sum')!.onclick = () => result(false);

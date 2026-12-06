@@ -32,7 +32,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         </p>
       ) : done === '1' ? (
         <p role="status" className="rounded-card bg-accent-soft p-4 text-body">
-          수신거부가 처리됐어요. 앞으로 머니코드의 광고성 메일을 보내지 않아요. 이미 신청하신 리포트 안내 같은 메일과는 별개예요.
+          수신거부가 처리됐어요. 앞으로 머니ID의 광고성 메일을 보내지 않아요. 이미 신청하신 리포트 안내 같은 메일과는 별개예요.
         </p>
       ) : (
         <form action={unsubscribe} className="space-y-3">
@@ -44,7 +44,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         </form>
       )}
       <Link href="/" className="block text-body-sm text-accent-strong underline">
-        머니코드 처음으로
+        머니ID 처음으로
       </Link>
     </main>
   );

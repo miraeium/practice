@@ -167,7 +167,7 @@ describe('휴대폰 번호 (D-20)', () => {
 });
 
 describe('환경변수 이름', () => {
-  it('머니코드 전용 Supabase 이름이 자동 연동 이름보다 우선한다', async () => {
+  it('머니ID 전용 Supabase 이름이 자동 연동 이름보다 우선한다', async () => {
     vi.stubEnv('SUPABASE_URL', 'https://old.supabase.co');
     vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://new.supabase.co');
     resetEnvCache();

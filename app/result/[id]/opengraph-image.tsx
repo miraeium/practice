@@ -3,7 +3,7 @@ import { buildResultView } from '@/lib/server/result-view';
 import { getStore } from '@/lib/server/store';
 import { OG_SIZE, OG_TYPE, resultCard, siteCard } from '@/lib/server/og-card';
 
-export const alt = '머니코드 진단 결과 카드';
+export const alt = '머니ID 진단 결과 카드';
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 

@@ -7,9 +7,9 @@ export default function Home() {
   return (
     <main className="page">
       <header className="flex items-center justify-between">
-        <span className="text-h3">머니코드</span>
+        <span className="text-h3">머니ID</span>
         <Link href="/about" className="text-body-sm text-accent-strong">
-          머니코드란?
+          머니ID란?
         </Link>
       </header>
 
@@ -32,9 +32,9 @@ export default function Home() {
       </Link>
       <p className="mt-2 text-center text-caption text-text-muted">로그인 없이 바로 시작</p>
 
-      <ul className="mt-6 grid grid-cols-3 gap-2 text-center" aria-label="머니코드로 얻는 것">
+      <ul className="mt-6 grid grid-cols-3 gap-2 text-center" aria-label="머니ID로 얻는 것">
         {[
-          ['32', '가지 머니코드'],
+          ['32', '가지 머니ID'],
           ['30일', '액션 체크리스트'],
           ['2가지', '나와 맞는 유형 안내'],
         ].map(([big, small]) => (
@@ -60,7 +60,7 @@ export default function Home() {
         <ol className="list-decimal space-y-1 pl-5">
           <li>돈과 관련된 15가지 상황에서 더 가까운 쪽을 골라요.</li>
           <li>이름과 이메일을 남기면 9가지 분석과 30일 액션이 담긴 리포트를 바로 열어 드리고 메일로도 보내 드려요.</li>
-          <li>건너뛰어도 5가지 축으로 본 나의 머니코드 요약은 바로 확인할 수 있어요.</li>
+          <li>건너뛰어도 5가지 축으로 본 나의 머니ID 요약은 바로 확인할 수 있어요.</li>
         </ol>
       </section>
 

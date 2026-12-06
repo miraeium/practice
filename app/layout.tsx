@@ -7,9 +7,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: '머니코드 — 15문항으로 찾는 나의 금융 성향', template: '%s · 머니코드' },
+  title: { default: '머니ID — 15문항으로 찾는 나의 금융 성향', template: '%s · 머니ID' },
   description: '나는 돈을 어떻게 관리하는 사람일까? 15문항, 약 100초. 나의 강점과 이번 달 해볼 일을 알려드려요.',
-  openGraph: { siteName: '머니코드', locale: 'ko_KR', type: 'website' },
+  openGraph: { siteName: '머니ID', locale: 'ko_KR', type: 'website' },
   twitter: { card: 'summary_large_image' },
 };
 

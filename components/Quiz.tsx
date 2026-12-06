@@ -232,7 +232,7 @@ function Analyzing() {
           </span>
         ))}
       </div>
-      <p className="mt-6 text-h3">머니코드를 분석하고 있어요</p>
+      <p className="mt-6 text-h3">머니ID를 분석하고 있어요</p>
     </section>
   );
 }

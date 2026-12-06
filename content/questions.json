@@ -133,7 +133,7 @@
   ],
   "interstitials": [
     { "afterQuestion": 5,  "text": "벌써 3분의 1을 왔어요. 당신의 돈 습관이 조금씩 보이기 시작해요." },
-    { "afterQuestion": 10, "text": "거의 다 왔어요! 남은 5문항이면 나만의 머니코드가 완성돼요." },
+    { "afterQuestion": 10, "text": "거의 다 왔어요! 남은 5문항이면 나만의 머니ID가 완성돼요." },
     { "afterQuestion": 13, "text": "마지막 두 문항이에요. 솔직한 선택이 가장 정확한 결과를 만들어요." }
   ]
 }

@@ -1,5 +1,5 @@
-// 머니코드 안내 슬라이드 4장 (강의·세미나 화면용 16:9)
-// 규칙: A안 머니코드 브랜드 — 앱 토큰(네이비 #1C2541 + 민트 #5BC0BE), Pretendard, S5 벤토 + S4 데이터
+// 머니ID 안내 슬라이드 4장 (강의·세미나 화면용 16:9)
+// 규칙: A안 머니ID 브랜드 — 앱 토큰(네이비 #1C2541 + 민트 #5BC0BE), Pretendard, S5 벤토 + S4 데이터
 // 실행: (pptxgenjs·qrcode 설치된 곳에서) NODE_PATH=<node_modules> node docs/slides/src/build.cjs
 const fs = require('fs');
 const path = require('path');
@@ -20,8 +20,8 @@ const W = 13.333, H = 7.5, MX = 0.7;
 
 const pptx = new pptxgen();
 pptx.layout = 'LAYOUT_WIDE';
-pptx.title = '머니코드 안내';
-pptx.company = '머니코드';
+pptx.title = '머니ID 안내';
+pptx.company = '머니ID';
 
 const t = (s, text, o) => s.addText(text, { fontFace: F, color: K.ink, margin: 0, valign: 'top', ...o });
 const eyebrow = (s, text, y = 0.55, dark = false) => {
@@ -29,7 +29,7 @@ const eyebrow = (s, text, y = 0.55, dark = false) => {
   t(s, text, { x: MX + 0.5, y, w: 8, h: 0.26, fontSize: 13, bold: true, color: dark ? K.mint : K.mintText, charSpacing: 2 });
 };
 const footer = (s, page, dark = false) => {
-  t(s, '머니코드  ·  ' + URL_SHORT, { x: MX, y: H - 0.45, w: 6, h: 0.22, fontSize: 10, color: dark ? 'A9B6C8' : K.muted });
+  t(s, '머니ID  ·  ' + URL_SHORT, { x: MX, y: H - 0.45, w: 6, h: 0.22, fontSize: 10, color: dark ? 'A9B6C8' : K.muted });
   t(s, `${page} / 4`, { x: W - MX - 1, y: H - 0.45, w: 1, h: 0.22, fontSize: 10, align: 'right', color: dark ? 'A9B6C8' : K.muted });
 };
 const R = (o) => ({ fill: { color: o.fill }, line: o.line ? { color: o.line, width: 0.75 } : { type: 'none' }, rectRadius: o.r ?? 0.18 });
@@ -47,7 +47,7 @@ async function main() {
     // 모티프: 옅은 원
     s.addShape(pptx.ShapeType.ellipse, { x: 8.6, y: -1.6, w: 6.2, h: 6.2, fill: { color: '24305A' }, line: { type: 'none' } });
     s.addShape(pptx.ShapeType.ellipse, { x: 10.4, y: 3.9, w: 4.2, h: 4.2, fill: { color: '222D53' }, line: { type: 'none' } });
-    eyebrow(s, 'MONEYCODE  ·  금융 성향 진단', 0.7, true);
+    eyebrow(s, 'MONEY ID  ·  금융 성향 진단', 0.7, true);
     t(s, '월급이 들어온 날,\n내 돈은 어디로 먼저 가나요?', { x: MX, y: 1.25, w: 8.2, h: 1.9, fontSize: 40, bold: true, color: K.white, lineSpacingMultiple: 1.15 });
     t(s, '답하는 방식에 따라 돈 습관의 코드가 달라져요.\n비난 없이 내 패턴을 이해하고, 30일 안에 해 볼 행동을 받아 보세요.', { x: MX, y: 3.25, w: 8, h: 0.9, fontSize: 18, color: 'C9D3E3', lineSpacingMultiple: 1.3 });
     // 큰 숫자 3개 (한 줄 스트립)
@@ -63,7 +63,7 @@ async function main() {
     });
     // 오른쪽: 결과 카드 미리보기
     s.addShape(pptx.ShapeType.roundRect, { x: 9.35, y: 1.35, w: 3.3, h: 4.5, ...R({ fill: K.white, r: 0.22 }) });
-    t(s, '나의 머니코드', { x: 9.65, y: 1.65, w: 2.7, h: 0.3, fontSize: 13, bold: true, color: K.mintText });
+    t(s, '나의 머니ID', { x: 9.65, y: 1.65, w: 2.7, h: 0.3, fontSize: 13, bold: true, color: K.mintText });
     t(s, '????-?', { x: 9.65, y: 2.05, w: 2.7, h: 0.75, fontSize: 40, bold: true, color: K.navy });
     t(s, '15문항을 마치면\n여기에 내 유형이 떠요', { x: 9.65, y: 2.9, w: 2.7, h: 0.7, fontSize: 14, color: K.muted, lineSpacingMultiple: 1.25 });
     [0.62, 0.88, 0.62, 0.88, 0.62].forEach((v, i) => {
@@ -160,7 +160,7 @@ async function main() {
     const s = pptx.addSlide();
     s.background = { color: K.white };
     eyebrow(s, 'HOW TO  ·  사용 방법');
-    t(s, 'QR을 찍고 100초면 내 머니코드가 나와요', { x: MX, y: 0.95, w: 11.9, h: 0.65, fontSize: 32, bold: true, color: K.navy });
+    t(s, 'QR을 찍고 100초면 내 머니ID가 나와요', { x: MX, y: 0.95, w: 11.9, h: 0.65, fontSize: 32, bold: true, color: K.navy });
     const steps = [
       ['접속', 'QR을 찍거나\n주소창에 입력', '앱 설치 없이 바로'],
       ['15문항 응답', '돈 상황마다\nA/B 중 하나 선택', '약 100초'],
@@ -198,7 +198,7 @@ async function main() {
     footer(s, 4);
   }
 
-  const out = path.join(ROOT, 'docs/slides/머니코드_안내슬라이드.pptx');
+  const out = path.join(ROOT, 'docs/slides/머니ID_안내슬라이드.pptx');
   await pptx.writeFile({ fileName: out });
   console.log('wrote', out);
 }

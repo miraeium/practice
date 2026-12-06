@@ -16,7 +16,7 @@ export function ResultSummary({ view, reveal, preview }: { view: ResultView; rev
     <div className="space-y-3">
       <DisclaimerLine />
       <section className={`rounded-card bg-accent-soft p-5 ${reveal ? 'animate-reveal-pop' : ''}`} aria-labelledby="type-title">
-        <p className="text-caption text-text-muted">나의 머니코드</p>
+        <p className="text-caption text-text-muted">나의 머니ID</p>
         <p className="text-display md:text-display-lg">
           {base}
           <span className="opacity-70">-{risk}</span>
@@ -31,7 +31,7 @@ export function ResultSummary({ view, reveal, preview }: { view: ResultView; rev
       <p className="text-center text-caption text-text-muted">
         MBTI로는 {view.ref}와 닮은 결이에요 · 공식 검사와 무관 ·{' '}
         <Link href="/about" className="text-accent-strong underline">
-          머니코드란?
+          머니ID란?
         </Link>
       </p>
 
