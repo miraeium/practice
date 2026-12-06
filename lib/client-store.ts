@@ -1,7 +1,7 @@
 'use client';
 
 /** 브라우저 저장소를 React 외부 저장소처럼 구독(useSyncExternalStore용) */
-const EVENT = 'moneycode:storage';
+const EVENT = 'moneyid:storage';
 
 export function subscribeStorage(callback: () => void) {
   window.addEventListener('storage', callback);

@@ -129,7 +129,7 @@ describe('Turnstile 개발 모드', () => {
 
 describe('테스트 링크 모드', () => {
   it('리포트 신청 API는 503으로 안내한다', async () => {
-    vi.stubEnv('MONEYCODE_PREVIEW', '1');
+    vi.stubEnv('MONEYID_PREVIEW', '1');
     resetEnvCache();
     expect((await sendReport(json(validReport('e'.repeat(21))))).status).toBe(503);
   });
@@ -158,7 +158,7 @@ describe('휴대폰 번호 (D-20)', () => {
     const { publicId } = (await res.json()) as { publicId: string };
     const body = { publicId, name: '이저축', phone: '010-9876-5432', ageConfirmed: true, consentPrivacy: true, consentSmsNotice: true, turnstileToken: 'XXXX.DUMMY.TOKEN' };
     expect((await contact(json(body))).status).toBe(404); // 정식 모드
-    vi.stubEnv('MONEYCODE_PREVIEW', '1');
+    vi.stubEnv('MONEYID_PREVIEW', '1');
     resetEnvCache();
     expect((await contact(json({ ...body, consentSmsNotice: false }))).status).toBe(400);
     expect((await contact(json(body))).status).toBe(200);
@@ -167,12 +167,23 @@ describe('휴대폰 번호 (D-20)', () => {
 });
 
 describe('환경변수 이름', () => {
-  it('머니ID 전용 Supabase 이름이 자동 연동 이름보다 우선한다', async () => {
-    vi.stubEnv('SUPABASE_URL', 'https://old.supabase.co');
-    vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://new.supabase.co');
+  it('머니ID 전용 Supabase 이름이 옛 전용 이름·자동 연동 이름보다 우선한다', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://auto.supabase.co');
+    vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://legacy.supabase.co');
+    vi.stubEnv('MONEYID_SUPABASE_URL', 'https://new.supabase.co');
     resetEnvCache();
     const { env } = await import('@/lib/server/env');
     expect(env().SUPABASE_URL).toBe('https://new.supabase.co');
+  });
+
+  it('전환 기간(D-29): 새 이름이 없으면 옛 이름(MONEYCODE_*)을 읽는다', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://auto.supabase.co');
+    vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://legacy.supabase.co');
+    vi.stubEnv('MONEYCODE_PREVIEW', '1');
+    resetEnvCache();
+    const { env, isPreviewMode } = await import('@/lib/server/env');
+    expect(env().SUPABASE_URL).toBe('https://legacy.supabase.co');
+    expect(isPreviewMode()).toBe(true);
   });
 });
 

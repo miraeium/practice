@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Answers, AxisScores } from '../scoring';
-import { isSupabaseEnabled } from './env';
+import { env, isSupabaseEnabled } from './env';
 import { supabaseAdmin } from './supabase';
 
 /** 결과 저장소 — 운영은 Supabase, 로컬 개발·테스트는 메모리 */
@@ -335,7 +335,7 @@ export const supabaseStore: ResultStore = {
 
 export function getStore(): ResultStore {
   if (isSupabaseEnabled()) return supabaseStore;
-  if (process.env.NODE_ENV === 'production' && process.env.MONEYCODE_STORE !== 'memory') {
+  if (process.env.NODE_ENV === 'production' && env().STORE !== 'memory') {
     throw new Error('운영 환경에는 Supabase 설정이 필요합니다');
   }
   return memoryStore;

@@ -29,7 +29,7 @@ export function ThemeToggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem('moneycode:theme', next);
+      localStorage.setItem('moneyid:theme', next);
     } catch {
       /* 무시 */
     }

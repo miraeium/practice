@@ -15,7 +15,8 @@
  */
 
 const CONFIG = {
-  DEFAULT_URL: 'https://moneycode.miraeium.com/api/export/leads',
+  DEFAULT_URL: 'https://moneyid.miraeium.com/api/export/leads',
+  LEGACY_URL: 'https://moneycode.miraeium.com/api/export/leads', // D-29 전환 기간 대비
   SHEET: '신청자',
   INTERVAL_MINUTES: 15, // 1, 5, 10, 15, 30 중 하나
   TZ: 'Asia/Seoul',
@@ -57,7 +58,8 @@ function setToken() {
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const token = r.getResponseText().trim();
   if (token.length < 32) return ui.alert('토큰은 32자 이상이어야 해요. 다시 확인해 주세요.');
-  PropertiesService.getScriptProperties().setProperty('MONEYCODE_EXPORT_TOKEN', token);
+  PropertiesService.getScriptProperties().setProperty('MONEYID_EXPORT_TOKEN', token);
+  PropertiesService.getScriptProperties().deleteProperty('MONEYCODE_EXPORT_TOKEN');
   ui.alert('저장했어요. 메뉴 > 머니ID > 지금 동기화 를 눌러 확인해 보세요.');
 }
 
@@ -67,8 +69,9 @@ function setUrl() {
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const url = r.getResponseText().trim();
   const props = PropertiesService.getScriptProperties();
-  if (url) props.setProperty('MONEYCODE_EXPORT_URL', url);
-  else props.deleteProperty('MONEYCODE_EXPORT_URL');
+  props.deleteProperty('MONEYCODE_EXPORT_URL'); // 옛 이름 정리(D-29)
+  if (url) props.setProperty('MONEYID_EXPORT_URL', url);
+  else props.deleteProperty('MONEYID_EXPORT_URL');
   ui.alert('저장했어요.');
 }
 
@@ -91,17 +94,16 @@ function syncLeads() {
   if (!lock.tryLock(20000)) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    const token = props.getProperty('MONEYCODE_EXPORT_TOKEN');
-    const url = props.getProperty('MONEYCODE_EXPORT_URL') || CONFIG.DEFAULT_URL;
+    // 새 이름 우선, 없으면 옛 이름(D-29: 토큰을 다시 넣지 않아도 되게). 옛 주소 값은 무시하고 새 기본 주소 사용
+    const token = props.getProperty('MONEYID_EXPORT_TOKEN') || props.getProperty('MONEYCODE_EXPORT_TOKEN');
+    const url = props.getProperty('MONEYID_EXPORT_URL') || CONFIG.DEFAULT_URL;
     const ss = SpreadsheetApp.getActive();
     if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니ID > 토큰 설정', true);
 
-    const res = UrlFetchApp.fetch(url, {
-      method: 'get',
-      headers: { Authorization: `Bearer ${token}` },
-      muteHttpExceptions: true,
-      followRedirects: false,
-    });
+    let res = fetch_(url, token);
+    // 새 주소 연결 전(DNS 미설정)이면 옛 주소로 한 번 더 시도 — 주소 전환(D-29)이 끝나면 지워도 됨
+    if ((!res || res.getResponseCode() !== 200) && url === CONFIG.DEFAULT_URL) res = fetch_(CONFIG.LEGACY_URL, token) || res;
+    if (!res) return status_(ss, '동기화 실패: 서버에 연결하지 못했어요. 시트는 그대로 두었어요.', true);
     const code = res.getResponseCode();
     if (code !== 200) {
       const why = code === 401 ? '토큰이 맞지 않아요' : code === 404 ? '서버에 토큰이 설정되지 않았어요(Vercel 확인)' : `서버 응답 ${code}`;
@@ -160,6 +162,14 @@ function syncLeads() {
 }
 
 // ── 도우미
+function fetch_(url, token) {
+  try {
+    return UrlFetchApp.fetch(url, { method: 'get', headers: { Authorization: `Bearer ${token}` }, muteHttpExceptions: true, followRedirects: false });
+  } catch (e) {
+    console.error(`연결 실패: ${url}`);
+    return null;
+  }
+}
 function kst_(iso) {
   return iso ? Utilities.formatDate(new Date(iso), CONFIG.TZ, 'yyyy-MM-dd HH:mm') : '';
 }

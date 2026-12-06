@@ -37,7 +37,7 @@ export function ReportFull({ view, sent, mailFailed }: { view: ResultView; sent:
         );
         const body =
           block.no === 7 ? (
-            <ActionChecklist storageKey={`moneycode:actions:${view.publicId}`} markdown={block.markdown} />
+            <ActionChecklist storageKey={`moneyid:actions:${view.publicId}`} markdown={block.markdown} />
           ) : block.no === 6 ? (
             <>
               <p className="text-body-sm text-text-muted">{PORTFOLIO_TOP}</p>

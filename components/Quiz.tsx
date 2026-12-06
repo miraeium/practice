@@ -13,7 +13,7 @@ const CHEER_MS = 1200;
 function restore(storageKey: string, set: QuestionSet): { answers: Answers; index: number } {
   try {
     const utm = new URLSearchParams(window.location.search).get('utm_source');
-    if (utm) sessionStorage.setItem('moneycode:utm', utm.slice(0, 64));
+    if (utm) sessionStorage.setItem('moneyid:utm', utm.slice(0, 64));
     const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? '{}') as Answers;
     const firstOpen = set.questions.findIndex((q) => !saved[q.id]);
     return { answers: saved, index: firstOpen === -1 ? set.questions.length - 1 : firstOpen };
@@ -24,7 +24,7 @@ function restore(storageKey: string, set: QuestionSet): { answers: Answers; inde
 
 export default function Quiz({ set }: { set: QuestionSet }) {
   const router = useRouter();
-  const storageKey = `moneycode:answers:${set.version}`;
+  const storageKey = `moneyid:answers:${set.version}`;
   const total = set.questions.length;
 
   // 새로고침해도 진행 상태 유지(F-03). 이 컴포넌트는 브라우저에서만 그려진다(QuizClient).
@@ -53,7 +53,7 @@ export default function Quiz({ set }: { set: QuestionSet }) {
       setPhase('submitting');
       setError(null);
       try {
-        const utmSource = sessionStorage.getItem('moneycode:utm') ?? undefined;
+        const utmSource = sessionStorage.getItem('moneyid:utm') ?? undefined;
         const res = await fetch('/api/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -14,7 +14,14 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_TYPE = 'image/png';
 
 const C = { navy: '#1C2541', ink: '#0B132B', muted: '#3A506B', mint: '#5BC0BE', mintSoft: '#D6EFEE', surface: '#F0F7F7', mintText: '#23716F' };
-const DOMAIN = 'moneycode.miraeium.com';
+/** 카드에 찍는 주소: 운영 주소(NEXT_PUBLIC_SITE_URL)를 따른다. 주소를 바꿔도 코드 수정 없이 반영(D-29) */
+function siteHost(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? '').host || 'moneyid.miraeium.com';
+  } catch {
+    return 'moneyid.miraeium.com';
+  }
+}
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 500 | 700; style: 'normal' }[]> | null = null;
 function loadFonts() {
@@ -30,7 +37,7 @@ function Footer({ dark }: { dark?: boolean }) {
     <div
       style={{ display: 'flex', flexDirection: dark ? 'column' : 'row', justifyContent: 'space-between', alignItems: dark ? 'flex-start' : 'center', gap: dark ? 6 : 0, fontSize: dark ? 20 : 22, color: dark ? '#B9C7D6' : C.muted }}
     >
-      <div style={{ display: 'flex', fontWeight: 700, color: dark ? '#FFFFFF' : C.ink }}>머니ID · {DOMAIN}</div>
+      <div style={{ display: 'flex', fontWeight: 700, color: dark ? '#FFFFFF' : C.ink }}>머니ID · {siteHost()}</div>
       <div style={{ display: 'flex' }}>{DISCLAIMER_SHORT}</div>
     </div>
   );

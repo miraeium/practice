@@ -34,7 +34,7 @@ const lead = { leadId: 'lead-1', responseId: 'resp-1', typeCode: r.typeCode };
 beforeEach(() => {
   sendMock.mockReset();
   memoryEmailLogs().length = 0;
-  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://moneycode.example.com');
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://moneyid.example.com');
   resetEnvCache();
 });
 afterEach(() => {
@@ -83,7 +83,7 @@ describe('발송과 재시도', () => {
 
   it('실패하면 지수 백오프로 재시도하고 모든 시도를 기록', async () => {
     vi.stubEnv('RESEND_API_KEY', 're_test_key_value');
-    vi.stubEnv('MAIL_FROM', '머니ID <report@moneycode.example.com>');
+    vi.stubEnv('MAIL_FROM', '머니ID <report@moneyid.example.com>');
     resetEnvCache();
     vi.useFakeTimers();
     sendMock
@@ -100,13 +100,13 @@ describe('발송과 재시도', () => {
     ]);
     const [payload, options] = sendMock.mock.calls[0] as [{ headers: Record<string, string>; subject: string }, { idempotencyKey: string }];
     expect(payload.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
-    expect(payload.headers['List-Unsubscribe']).toMatch(/^<https:\/\/moneycode\.example\.com\/unsubscribe\?t=/);
+    expect(payload.headers['List-Unsubscribe']).toMatch(/^<https:\/\/moneyid\.example\.com\/unsubscribe\?t=/);
     expect(options.idempotencyKey).toBe('report-resp-1-lead-1');
   });
 
   it('4번 모두 실패하면 ok=false, 기록 4건', async () => {
     vi.stubEnv('RESEND_API_KEY', 're_test_key_value');
-    vi.stubEnv('MAIL_FROM', 'report@moneycode.example.com');
+    vi.stubEnv('MAIL_FROM', 'report@moneyid.example.com');
     resetEnvCache();
     vi.useFakeTimers();
     sendMock.mockRejectedValue(new Error('down'));

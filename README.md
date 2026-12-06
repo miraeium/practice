@@ -1,6 +1,6 @@
-# 머니ID (moneycode)
+# 머니ID (moneyid)
 
-15문항·약 100초로 금융 행동 성향 32유형을 알려 주는 진단 웹앱. 서비스: https://moneycode.miraeium.com
+15문항·약 100초로 금융 행동 성향 32유형을 알려 주는 진단 웹앱. 서비스: https://moneyid.miraeium.com (옛 주소 moneycode.miraeium.com은 리디렉션, D-29 전환 중이면 옛 주소로 접속)
 
 - 처음 보는 분: **`docs/manual/머니ID_구축운영_매뉴얼.pdf`** (구축·운영 전 과정, 초보자용)
 - 프로젝트 규칙: `CLAUDE.md` · 기획: `docs/PRD.md` · 결정 기록: `docs/decisions.md`
