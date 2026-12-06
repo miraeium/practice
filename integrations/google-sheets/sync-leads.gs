@@ -16,7 +16,6 @@
 
 const CONFIG = {
   DEFAULT_URL: 'https://moneyid.miraeium.com/api/export/leads',
-  LEGACY_URL: 'https://moneycode.miraeium.com/api/export/leads', // D-29 전환 기간 대비
   SHEET: '신청자',
   INTERVAL_MINUTES: 15, // 1, 5, 10, 15, 30 중 하나
   TZ: 'Asia/Seoul',
@@ -59,7 +58,6 @@ function setToken() {
   const token = r.getResponseText().trim();
   if (token.length < 32) return ui.alert('토큰은 32자 이상이어야 해요. 다시 확인해 주세요.');
   PropertiesService.getScriptProperties().setProperty('MONEYID_EXPORT_TOKEN', token);
-  PropertiesService.getScriptProperties().deleteProperty('MONEYCODE_EXPORT_TOKEN');
   ui.alert('저장했어요. 메뉴 > 머니ID > 지금 동기화 를 눌러 확인해 보세요.');
 }
 
@@ -69,7 +67,6 @@ function setUrl() {
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const url = r.getResponseText().trim();
   const props = PropertiesService.getScriptProperties();
-  props.deleteProperty('MONEYCODE_EXPORT_URL'); // 옛 이름 정리(D-29)
   if (url) props.setProperty('MONEYID_EXPORT_URL', url);
   else props.deleteProperty('MONEYID_EXPORT_URL');
   ui.alert('저장했어요.');
@@ -94,19 +91,12 @@ function syncLeads() {
   if (!lock.tryLock(20000)) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    // 옛 이름으로 저장된 토큰은 새 이름으로 한 번 옮기고 옛 속성은 지운다(D-29)
-    const legacyToken = props.getProperty('MONEYCODE_EXPORT_TOKEN');
-    if (legacyToken && !props.getProperty('MONEYID_EXPORT_TOKEN')) props.setProperty('MONEYID_EXPORT_TOKEN', legacyToken);
-    if (legacyToken) props.deleteProperty('MONEYCODE_EXPORT_TOKEN');
-    props.deleteProperty('MONEYCODE_EXPORT_URL');
     const token = props.getProperty('MONEYID_EXPORT_TOKEN');
     const url = props.getProperty('MONEYID_EXPORT_URL') || CONFIG.DEFAULT_URL;
     const ss = SpreadsheetApp.getActive();
     if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니ID > 토큰 설정', true);
 
-    let res = fetch_(url, token);
-    // 새 주소 연결 전(DNS 미설정)이면 옛 주소로 한 번 더 시도 — 주소 전환(D-29)이 끝나면 지워도 됨
-    if ((!res || res.getResponseCode() !== 200) && url === CONFIG.DEFAULT_URL) res = fetch_(CONFIG.LEGACY_URL, token) || res;
+    const res = fetch_(url, token);
     if (!res) return status_(ss, '동기화 실패: 서버에 연결하지 못했어요. 시트는 그대로 두었어요.', true);
     const code = res.getResponseCode();
     if (code !== 200) {

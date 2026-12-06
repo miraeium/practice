@@ -167,23 +167,12 @@ describe('휴대폰 번호 (D-20)', () => {
 });
 
 describe('환경변수 이름', () => {
-  it('머니ID 전용 Supabase 이름이 옛 전용 이름·자동 연동 이름보다 우선한다', async () => {
+  it('머니ID 전용 Supabase 이름이 자동 연동 이름보다 우선한다', async () => {
     vi.stubEnv('SUPABASE_URL', 'https://auto.supabase.co');
-    vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://legacy.supabase.co');
     vi.stubEnv('MONEYID_SUPABASE_URL', 'https://new.supabase.co');
     resetEnvCache();
     const { env } = await import('@/lib/server/env');
     expect(env().SUPABASE_URL).toBe('https://new.supabase.co');
-  });
-
-  it('전환 기간(D-29): 새 이름이 없으면 옛 이름(MONEYCODE_*)을 읽는다', async () => {
-    vi.stubEnv('SUPABASE_URL', 'https://auto.supabase.co');
-    vi.stubEnv('MONEYCODE_SUPABASE_URL', 'https://legacy.supabase.co');
-    vi.stubEnv('MONEYCODE_PREVIEW', '1');
-    resetEnvCache();
-    const { env, isPreviewMode } = await import('@/lib/server/env');
-    expect(env().SUPABASE_URL).toBe('https://legacy.supabase.co');
-    expect(isPreviewMode()).toBe(true);
   });
 });
 

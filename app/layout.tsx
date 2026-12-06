@@ -21,8 +21,7 @@ export const viewport: Viewport = {
 };
 
 /** 저장된 테마(D-16)를 그리기 전에 적용해 깜빡임 방지 */
-// D-29: 옛 저장 키(moneycode:*)를 새 키(moneyid:*)로 한 번 옮긴 뒤 테마를 적용한다(진행 중 답안·체크리스트·테마 보존)
-const THEME_SCRIPT = `try{[localStorage,sessionStorage].forEach(function(s){var ks=[];for(var i=0;i<s.length;i++)ks.push(s.key(i));ks.forEach(function(k){if(k&&k.indexOf('moneycode:')===0){var n='moneyid:'+k.slice(10);if(s.getItem(n)===null)s.setItem(n,s.getItem(k));s.removeItem(k)}})})}catch(e){}try{var t=localStorage.getItem('moneyid:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem('moneyid:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
