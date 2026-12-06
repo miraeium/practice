@@ -94,8 +94,12 @@ function syncLeads() {
   if (!lock.tryLock(20000)) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    // 새 이름 우선, 없으면 옛 이름(D-29: 토큰을 다시 넣지 않아도 되게). 옛 주소 값은 무시하고 새 기본 주소 사용
-    const token = props.getProperty('MONEYID_EXPORT_TOKEN') || props.getProperty('MONEYCODE_EXPORT_TOKEN');
+    // 옛 이름으로 저장된 토큰은 새 이름으로 한 번 옮기고 옛 속성은 지운다(D-29)
+    const legacyToken = props.getProperty('MONEYCODE_EXPORT_TOKEN');
+    if (legacyToken && !props.getProperty('MONEYID_EXPORT_TOKEN')) props.setProperty('MONEYID_EXPORT_TOKEN', legacyToken);
+    if (legacyToken) props.deleteProperty('MONEYCODE_EXPORT_TOKEN');
+    props.deleteProperty('MONEYCODE_EXPORT_URL');
+    const token = props.getProperty('MONEYID_EXPORT_TOKEN');
     const url = props.getProperty('MONEYID_EXPORT_URL') || CONFIG.DEFAULT_URL;
     const ss = SpreadsheetApp.getActive();
     if (!token) return status_(ss, '토큰이 없어요: 메뉴 > 머니ID > 토큰 설정', true);
