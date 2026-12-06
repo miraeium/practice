@@ -43,10 +43,10 @@ S['00-architecture'] = `<div style="width:1000px;background:#fff;border-radius:1
 ${[
   ['① 사용자 휴대폰·PC', '진단 15문항 응답<br>이름·이메일·휴대폰 입력', '#F1F5F9'],
   ['② Cloudflare Turnstile', '사람인지 확인(봇 차단)<br><b>Site Key</b> 공개 / <b>Secret Key</b> 비밀', '#FFF7ED'],
-  ['③ 가비아 DNS', 'moneycode.miraeium.com 주소를<br>Vercel 서버로 연결', '#F5F3FF'],
+  ['③ 가비아 DNS', 'moneyid.miraeium.com 주소를<br>Vercel 서버로 연결', '#F5F3FF'],
   ['④ Vercel (웹 서버)', '머니ID 사이트 실행<br>채점·리포트 조립·API<br>환경변수(비밀키) 보관', '#EEF2FF'],
   ['⑤ Supabase (데이터베이스)', '결과·신청자·동의·발송기록 저장<br>서울 리전 · RLS 잠금', '#ECFDF5'],
-  ['⑥ Resend (메일 발송)', '리포트 메일 발송<br>report@moneycode.miraeium.com', '#FEF2F2'],
+  ['⑥ Resend (메일 발송)', '리포트 메일 발송<br>report@moneyid.miraeium.com', '#FEF2F2'],
   ['⑦ GitHub (코드 보관)', '코드 저장소 miraeium/practice<br>main에 올리면 Vercel 자동 배포', '#F8FAFC'],
   ['⑧ Google 시트', '15분마다 신청자 명단 동기화<br>한글 칸 · 운영자 메모', '#F0FDF4'],
   ['⑨ Claude Code', '기획·코드 작성·테스트·배포 보조<br>(이 매뉴얼 작성 포함)', '#FDF4FF'],
@@ -93,7 +93,7 @@ S['04-supabase-keys'] = win('supabase.com/dashboard/project/dnsmjosznkoxoqobiise
 <div class="card"><b>Publishable key</b> <span class="muted" style="font-size:12px">— 브라우저용. 머니ID에서는 쓰지 않음</span><div class="in mono" style="margin-top:6px">sb_publishable_••••••••</div></div>
 <div class="card"><b>Secret keys</b> <span class="muted" style="font-size:12px">— 서버 전용(모든 권한). 절대 공유 금지</span>
 <div class="row" style="margin-top:6px"><div class="in mono" style="flex:1">sb_secret_••••••••••••••••</div><span class="btn ghost hl" data-n="3">Reveal · Copy</span></div></div>
-<div class="note" style="right:26px;bottom:18px">③ → Vercel의 MONEYCODE_SUPABASE_SERVICE_ROLE_KEY</div>`, '--brand:#3ECF8E'));
+<div class="note" style="right:26px;bottom:18px">③ → Vercel의 MONEYID_SUPABASE_SERVICE_ROLE_KEY</div>`, '--brand:#3ECF8E'));
 
 // 5. Supabase Table Editor
 S['05-supabase-table'] = win('supabase.com/dashboard/project/dnsmjosznkoxoqobiise/editor', app('moneycode', ['Table Editor', 'SQL Editor', 'Database', 'Project Settings'], 'Table Editor', `
@@ -107,7 +107,7 @@ S['05-supabase-table'] = win('supabase.com/dashboard/project/dnsmjosznkoxoqobiis
 S['06-turnstile-add'] = win('dash.cloudflare.com/…/turnstile/add', app('☁ Cloudflare', ['Account Home', 'Domains', 'Turnstile', 'Zero Trust', 'Manage Account'], 'Turnstile', `
 <h2>Add widget</h2><p class="sub">사이트에 넣을 '사람 확인' 상자를 만듭니다</p>
 <div class="f"><label>Widget name</label><div class="in hl" data-n="2">moneycode</div></div>
-<div class="f"><label>Hostname management</label><div class="in hl" data-n="3"><span class="chip">moneycode.miraeium.com ×</span><span class="chip">moneycode-seven.vercel.app ×</span> <span class="muted">+ Add Hostnames</span></div></div>
+<div class="f"><label>Hostname management</label><div class="in hl" data-n="3"><span class="chip">moneyid.miraeium.com ×</span><span class="chip">moneycode-seven.vercel.app ×</span> <span class="muted">+ Add Hostnames</span></div></div>
 <div class="f"><label>Widget Mode</label><span class="chip on hl" data-n="4">Managed</span><span class="chip">Non-interactive</span><span class="chip">Invisible</span></div>
 <div class="f"><label>Pre-clearance</label><span class="chip on">No</span><span class="chip">Yes</span></div>
 <span class="btn hl" data-n="5" style="background:#F38020">Create</span>`, '--brand:#F38020'));
@@ -121,20 +121,20 @@ S['07-turnstile-keys'] = win('dash.cloudflare.com/…/turnstile/widget/moneycode
 <div class="note" style="position:static;display:inline-block;margin-top:-6px">② → Vercel의 TURNSTILE_SECRET_KEY · 노출되면 Rotate로 새로 발급</div>`, '--brand:#F38020'));
 
 // 8. Resend 도메인
-S['08-resend-domain'] = win('resend.com/domains/moneycode.miraeium.com', app('Resend', ['Emails', 'Broadcasts', 'Domains', 'API Keys', 'Logs', 'Settings'], 'Domains', `
-<div class="row" style="justify-content:space-between"><h2>moneycode.miraeium.com</h2><span class="chip hl" data-n="4" style="background:#DCFCE7;border-color:#16A34A;color:#166534;font-weight:700">Verified</span></div><p class="sub">Region: Tokyo (ap-northeast-1)</p>
+S['08-resend-domain'] = win('resend.com/domains/moneyid.miraeium.com', app('Resend', ['Emails', 'Broadcasts', 'Domains', 'API Keys', 'Logs', 'Settings'], 'Domains', `
+<div class="row" style="justify-content:space-between"><h2>moneyid.miraeium.com</h2><span class="chip hl" data-n="4" style="background:#DCFCE7;border-color:#16A34A;color:#166534;font-weight:700">Verified</span></div><p class="sub">Region: Tokyo (ap-northeast-1)</p>
 <div class="hl" data-n="2"><table class="t"><tr><th>Type</th><th>Name</th><th>Content(값)</th><th>Priority</th><th>Status</th></tr>
-<tr><td>MX</td><td>send.moneycode</td><td class="mono">feedback-smtp.ap-northeast-1.amazonses.com</td><td>10</td><td class="ok">Verified</td></tr>
-<tr><td>TXT</td><td>send.moneycode</td><td class="mono">v=spf1 include:amazonses.com ~all</td><td>-</td><td class="ok">Verified</td></tr>
-<tr><td>TXT</td><td>resend._domainkey.moneycode</td><td class="mono">p=MIGfMA0GCSqGSIb3DQEB••••(긴 값)</td><td>-</td><td class="ok">Verified</td></tr></table></div>
-<div class="row" style="margin-top:14px"><span class="btn ghost hl" data-n="3">Verify DNS Records</span><span class="muted" style="font-size:13px">가비아에 ②를 넣고 누르기 (반영까지 수 분~수 시간)</span></div>`, '--brand:#111'));
+<tr><td>TXT</td><td>resend._domainkey.moneyid</td><td class="mono">p=MIGfMA0GCSqGSIb3DQEB••••(긴 값)</td><td>-</td><td class="ok">Verified</td></tr>
+<tr><td>CNAME</td><td>rsend.moneyid</td><td class="mono">rsend-ap…mta.net (화면 값)</td><td>-</td><td class="ok">Verified</td></tr>
+<tr><td>CNAME</td><td>send.moneyid</td><td class="mono">send.for…mta.net (화면 값)</td><td>-</td><td class="ok">Verified</td></tr></table></div>
+<div class="row" style="margin-top:14px"><span class="btn ghost hl" data-n="3">I’ve added the records</span><span class="muted" style="font-size:13px">가비아에 ②를 넣고 누르기 (반영까지 수 분~수 시간)</span></div>`, '--brand:#111'));
 
 // 9. Resend API 키
 S['09-resend-apikey'] = win('resend.com/api-keys', app('Resend', ['Emails', 'Domains', 'API Keys', 'Logs'], 'API Keys', `
 <h2>Create API Key</h2><p class="sub">메일 보내기 전용 열쇠</p>
-<div class="f"><label>Name</label><div class="in hl" data-n="2">moneycode-production</div></div>
+<div class="f"><label>Name</label><div class="in hl" data-n="2">moneyid-production</div></div>
 <div class="f"><label>Permission</label><span class="chip">Full access</span><span class="chip on hl" data-n="3">Sending access</span></div>
-<div class="f"><label>Domain</label><div class="in hl" data-n="4">moneycode.miraeium.com</div></div>
+<div class="f"><label>Domain</label><div class="in hl" data-n="4">moneyid.miraeium.com</div></div>
 <span class="btn hl" data-n="5">Add</span>
 <div class="card" style="margin-top:16px"><b>re_••••••••••••••••</b> <span class="muted" style="font-size:12px">— 이 화면에서 한 번만 보임 → 바로 Vercel RESEND_API_KEY에 붙여넣기</span></div>`, '--brand:#111'));
 
@@ -142,11 +142,11 @@ S['09-resend-apikey'] = win('resend.com/api-keys', app('Resend', ['Emails', 'Dom
 S['10-gabia-dns'] = win('dns.gabia.com — miraeium.com DNS 설정', `<div class="main" style="padding:22px 28px">
 <h2>miraeium.com · DNS 레코드 설정</h2><p class="sub">My가비아 → DNS 관리툴 → miraeium.com <b>설정</b> → <b class="hl" data-n="1">레코드 추가</b></p>
 <table class="t hl" data-n="2"><tr><th>타입</th><th>호스트</th><th>값/위치</th><th>TTL</th><th>우선순위</th><th>용도</th></tr>
-<tr style="background:#EEF2FF"><td>CNAME</td><td><b>moneycode</b></td><td class="mono">cname.vercel-dns.com.</td><td>600</td><td>-</td><td>사이트 주소 → Vercel</td></tr>
-<tr><td>MX</td><td><b>send.moneycode</b></td><td class="mono">feedback-smtp.ap-northeast-1.amazonses.com</td><td>600</td><td>10</td><td>Resend 반송 처리</td></tr>
-<tr><td>TXT</td><td><b>send.moneycode</b></td><td class="mono">v=spf1 include:amazonses.com ~all</td><td>600</td><td>-</td><td>SPF(발송 허가)</td></tr>
-<tr><td>TXT</td><td><b>resend._domainkey.moneycode</b></td><td class="mono">p=MIGfMA0…(Resend 화면 값 그대로)</td><td>600</td><td>-</td><td>DKIM(서명)</td></tr>
-<tr><td>TXT</td><td><b>_dmarc.moneycode</b></td><td class="mono">v=DMARC1; p=none; rua=mailto:miraeium@gmail.com</td><td>600</td><td>-</td><td>DMARC(정책)</td></tr></table>
+<tr style="background:#EEF2FF"><td>CNAME</td><td><b>moneyid</b></td><td class="mono">cname.vercel-dns.com.</td><td>600</td><td>-</td><td>사이트 주소 → Vercel</td></tr>
+<tr><td>TXT</td><td><b>resend._domainkey.moneyid</b></td><td class="mono">p=MIGfMA0…(Resend 화면 값 그대로)</td><td>600</td><td>-</td><td>DKIM(서명)</td></tr>
+<tr><td>CNAME</td><td><b>rsend.moneyid</b></td><td class="mono">rsend-ap…mta.net (Resend 화면 값)</td><td>600</td><td>-</td><td>발송 허가(SPF)</td></tr>
+<tr><td>CNAME</td><td><b>send.moneyid</b></td><td class="mono">send.for…mta.net (Resend 화면 값)</td><td>600</td><td>-</td><td>반송 처리</td></tr>
+<tr><td>TXT</td><td><b>_dmarc.moneyid</b></td><td class="mono">v=DMARC1; p=none; rua=mailto:miraeium@gmail.com</td><td>600</td><td>-</td><td>DMARC(정책)</td></tr></table>
 <div class="row" style="margin-top:14px"><span class="btn hl" data-n="3" style="background:#1E5EFF">저장</span><span class="muted" style="font-size:13px">호스트에는 <b>.miraeium.com 앞부분만</b> 입력 · 기존 레코드는 지우지 않고 '추가'만</span></div></div>`);
 
 // 11. Vercel 프로젝트 가져오기
@@ -178,14 +178,14 @@ S['13-vercel-redeploy'] = win('vercel.com/miraeium/moneycode/deployments', app('
 // 14. Vercel 도메인
 S['14-vercel-domain'] = win('vercel.com/miraeium/moneycode/settings/domains', app('▲ moneycode', ['General', 'Domains', 'Environment Variables', 'Git'], 'Domains', `
 <h2>Domains</h2><p class="sub">Settings → Domains</p>
-<div class="row"><div class="in hl" data-n="2" style="flex:1">moneycode.miraeium.com</div><span class="btn hl" data-n="3">Add Domain</span></div>
-<div class="card" style="margin-top:16px"><b>moneycode.miraeium.com</b> <span class="chip" style="background:#FEF3C7;border-color:#D97706">Invalid Configuration → 가비아 등록 후 Valid</span>
+<div class="row"><div class="in hl" data-n="2" style="flex:1">moneyid.miraeium.com</div><span class="btn hl" data-n="3">Add Domain</span></div>
+<div class="card" style="margin-top:16px"><b>moneyid.miraeium.com</b> <span class="chip" style="background:#FEF3C7;border-color:#D97706">Invalid Configuration → 가비아 등록 후 Valid</span>
 <table class="t hl" data-n="4" style="margin-top:8px"><tr><th>Type</th><th>Name</th><th>Value</th></tr><tr><td>CNAME</td><td>moneycode</td><td class="mono">cname.vercel-dns.com.</td></tr></table>
 <div class="muted" style="font-size:13px;margin-top:6px">④ 값을 그대로 가비아에 넣기 · www 리디렉트는 추가하지 않음</div></div>
 <div class="card"><b>moneycode-seven.vercel.app</b> <span class="chip" style="background:#DCFCE7;border-color:#16A34A">Valid</span> <span class="muted">— Vercel 기본 주소(계속 사용 가능)</span></div>`));
 
 // 15. 상태 점검
-S['15-health'] = win('https://moneycode.miraeium.com/api/health', `<div class="main" style="padding:26px 34px">
+S['15-health'] = win('https://moneyid.miraeium.com/api/health', `<div class="main" style="padding:26px 34px">
 <div class="code hl" data-n="1" style="font-size:15px">{
   "env": "ok",           ← 필요한 환경변수가 모두 있음
   "preview": false,      ← 정식 모드(이메일 발송)

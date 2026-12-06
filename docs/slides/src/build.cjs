@@ -10,8 +10,8 @@ const ROOT = path.resolve(__dirname, '../../..');
 const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/content/generated/content.json'), 'utf8'));
 const copy = fs.readFileSync(path.join(ROOT, 'lib/copy.ts'), 'utf8');
 const DISCLAIMER = copy.match(/DISCLAIMER_FULL\s*=\s*\n?\s*'([^']+)'/)[1];
-const URL = 'https://moneycode.miraeium.com';
-const URL_SHORT = 'moneycode.miraeium.com';
+const URL = 'https://moneyid.miraeium.com';
+const URL_SHORT = 'moneyid.miraeium.com';
 
 // 앱 globals.css 토큰
 const K = { ink: '0B132B', navy: '1C2541', muted: '3A506B', mint: '5BC0BE', mintText: '23716F', mintSoft: 'D6EFEE', surface: 'F0F7F7', border: 'D3DEE5', track: 'D9E3EA', noticeBg: 'FFF8E6', noticeText: '5C4400', white: 'FFFFFF' };

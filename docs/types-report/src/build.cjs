@@ -99,7 +99,7 @@ const cover = [P('', { after: 1300 }),
   new Paragraph({ children: [r('5축·15문항 진단 설계와 16유형 × 위험반응 G/W 리포트 전문', { size: 27, color: NAVY })], spacing: { after: 220 } }),
   P('머니ID가 어떤 근거로 사람의 금융 행동 성향을 5개 축으로 나누고, 15개 문항으로 어떻게 판정하며, 32가지 결과마다 어떤 리포트를 보여 주는지를 한 권으로 정리했습니다. 진단 설계의 근거(행동재무 연구), 문항 전문과 채점 규칙, 리포트 작성 규격, 16개 기본 유형의 리포트 전문(G형·W형 변형 포함)을 담았습니다.', { color: '333333' }),
   P('', { after: 260 }),
-  ...T(['항목', '내용'], [['문서 번호', 'MC-RPT-2026-02 · 버전 1.0'], ['작성일', today], ['콘텐츠 버전', `문항 v${Q.version} · 리포트 v1.0.0 (16종)`], ['운영 주체', '미래이음랩 · 대표 현승민 CFP'], ['원본 파일', 'content/questions.json · content/reports/*.md · content/finance-profiles.md · content/scoring.md'], ['서비스', 'https://moneycode.miraeium.com']], [1, 3]),
+  ...T(['항목', '내용'], [['문서 번호', 'MC-RPT-2026-02 · 버전 1.0'], ['작성일', today], ['콘텐츠 버전', `문항 v${Q.version} · 리포트 v1.0.0 (16종)`], ['운영 주체', '미래이음랩 · 대표 현승민 CFP'], ['원본 파일', 'content/questions.json · content/reports/*.md · content/finance-profiles.md · content/scoring.md'], ['서비스', 'https://moneyid.miraeium.com']], [1, 3]),
   ...BOX('이용 시 유의사항', [`• ${DISCLAIMER}`, `• ${TRADEMARK}`, '• 유형 결과는 “지금의 경향”이며 고정된 성격 판정이 아닙니다. 15문항(축당 3문항)의 짧은 진단이라 측정 정밀도에 한계가 있습니다(1.4절).'], 'warn'),
 ];
 const toc = [new Paragraph({ children: [r('목차', { size: 30, bold: true, color: NAVY })], pageBreakBefore: true, spacing: { after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: BLUE, space: 4 } } }),
