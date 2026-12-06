@@ -1,10 +1,12 @@
 'use client';
 
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Turnstile } from './Turnstile';
 import { CONSENT_TEXT, OPERATOR } from '@/lib/copy';
+
+const WAITING = '자동 입력 방지 확인을 기다리고 있어요. 잠시 후 다시 눌러 주세요';
 
 type Mode = 'report' | 'contact';
 type Status = 'idle' | 'sending' | 'done' | 'error';
@@ -39,6 +41,7 @@ export function ReportRequest({
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [token, setToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -70,15 +73,18 @@ export function ReportRequest({
     return e;
   };
 
+  // 새 확인값이 도착하면 '기다리고 있어요' 안내는 지운다
+  useEffect(() => {
+    if (token) setErrors((prev) => (prev.form === WAITING ? {} : prev));
+  }, [token]);
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) return;
     if (!token) {
-      setErrors({
-        form: '자동 입력 방지 확인을 기다리고 있어요. 잠시 후 다시 눌러 주세요',
-      });
+      setErrors({ form: WAITING });
       return;
     }
     setStatus('sending');
@@ -138,7 +144,7 @@ export function ReportRequest({
           },
         );
         setStatus('error');
-        setToken('');
+        setTurnstileReset((n) => n + 1); // 토큰은 1회용 → 다시 누를 수 있게 새로 받기
         return;
       }
       if (isReport) {
@@ -151,6 +157,7 @@ export function ReportRequest({
     } catch {
       setErrors({ form: '네트워크 연결을 확인하고 다시 시도해 주세요' });
       setStatus('error');
+      setTurnstileReset((n) => n + 1);
     }
   };
 
@@ -279,7 +286,7 @@ export function ReportRequest({
         {check('consentPrivacy', '개인정보 수집·이용 동의', true, CONSENT_TEXT.privacy)}
         {isReport ? check('consentMarketing', '이메일로 강의·이벤트 소식 받기(광고)', false, CONSENT_TEXT.marketing) : null}
       </div>
-      <Turnstile onToken={setToken} />
+      <Turnstile onToken={setToken} resetSignal={turnstileReset} />
       {errors.form ? (
         <p role="alert" className="text-body-sm text-danger">
           {errors.form}
